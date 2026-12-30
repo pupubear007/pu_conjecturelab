@@ -41,6 +41,15 @@ runs and samples the project actually holds.
 | `calibration_from_the_conjecture.observed_isolates` | **expected to contradict the recorded 48** |
 | `calibration_from_the_conjecture.observed_clonal_lineages` | likewise, the recorded 7 |
 
+**Report the branch count, not the strain count.** What every power figure
+consumes is the number of isolates beyond one per lineage, because a change is
+called by comparing isolates *within* a lineage and a singleton supports no
+comparison. So report **the number of lineages with two or more members, the
+branch count that follows, and the clone-calling cutoff that produced it** — not
+the headline 181 or 215. And do not raise the registered branch count to that
+figure while the change count stays at 2: the rate's numerator and denominator
+come from the same panel, and `design_notes.md` §4.1 sets out why.
+
 **What to look at:** the script prints a verdict against the registered 48. The
 publication that deposited the project describes 181 newly sequenced strains
 inside a 215-strain set with 120 clonal lineages. If the run table bears that

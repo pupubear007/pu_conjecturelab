@@ -757,3 +757,34 @@ The live question is no longer the ceiling but R2.4: whether the panel is 48 or
 | Array calling rule | not specified | **phase agreement within 2 nt**, ≥ 0.60 of units | registered, with its measured false-call rate |
 | Array locus count | scenario set [1, 3, 5, 10] | still a scenario | open, Gate 0 step 2 |
 | `array_loci_the_changes_fell_on` | null | still null | only the catalogue maintainers can answer it |
+
+### R2.4 addendum — 2026-12-30, how the larger panel figure may and may not be used
+
+Appended rather than folded into R2.4 above, which stands as written. The
+arithmetic is set out in [`design_notes.md`](design_notes.md) §4. Two readings of
+the 181-strain figure are wrong and both are registered here as errors in
+advance, so that neither can be made later and presented as a correction:
+
+1. **The rate's denominator stays tied to the panel the changes came from.** The
+   2 reported changes were seen in the 48-isolate, 7-lineage subset, which is 41
+   branches, giving 0.0488 per locus-branch. A larger panel brings **more
+   exposure at that rate**, not more observed changes. Raising the registered
+   branch count to 95 while the change count stays at 2 would halve the estimated
+   rate and understate power; carrying 95 branches while claiming the 2 changes as
+   found across all of them would overstate exposure for the observed events.
+   Numerator and denominator come from the same panel.
+2. **A singleton lineage contributes no exposure.** A change is called by
+   comparing isolates *within* a lineage, so the exposure is isolates minus
+   lineages — 95 for the published 215-strain, 120-lineage set — and never the
+   headline 215, nor the 181, which counts deposited runs and says nothing about
+   clone structure. **Gate 0 step 1 reports the number of lineages with two or
+   more members, the branch count that follows, and the clone-calling cutoff that
+   produced it**, because §3 requires that structure to be rebuilt rather than
+   inherited and the count moves a long way with the cutoff.
+
+**What is verified and what is not.** The publication's statements have been read
+twice from the source, so they are not a transcription error here. That is two
+readings of one source, not two independent sources. The **run table itself
+remains unread**, so whether the project holds 181 runs of ordinary whole-genome
+sequencing — and whether any are bisulfite runs, which cannot be used for
+adjacency — is still open. The registered figures are unchanged for that reason.

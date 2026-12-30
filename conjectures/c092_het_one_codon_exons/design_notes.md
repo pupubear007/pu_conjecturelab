@@ -351,3 +351,85 @@ confirmation are not treated as settled.
   The *Sclerotinia sclerotiorum* mating type locus (MAT) contains a 3.6-kb
   region that is inverted in every meiotic generation. *PLoS ONE* 8(2):e56895.
   <https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0056895>
+
+---
+
+## 4. Exposure, once the panel turns out to be larger than registered — 2026-12-30
+
+Added at Gate 0. Revision 2 §R2.4 records that the deposit publication describes
+181 newly sequenced strains in PRJNA1120954, inside a 215-strain set with 120
+clonal lineages, against the registered 48 isolates in 7 lineages. **Two ways of
+using that figure are wrong, and one of them is the kind of mistake a later
+session makes while tidying up.** Both are written out here because the
+arithmetic is easy to get backwards and the error is invisible in the output.
+
+### 4.1 The rate's denominator must stay tied to the panel the changes came from
+
+The conjecture reports **2 array changes**. Those were seen in its 48-isolate,
+7-lineage subset, which is **41 branches**. The per-branch rate is therefore
+
+    rate = 2 changes / (41 branches x 1 locus)  =  0.0488 per locus-branch
+
+A larger panel does **not** come with more observed changes. It supplies more
+**exposure at that estimated rate**. So a projection onto 95 branches is
+
+    expected changes = 0.0488 x 95 x detection  ~=  4.5
+
+and that is what `power_c092_gate0_update.py` RESULT 2 computes: the calibration
+stays at 41 branches, and only the exposure the test is evaluated over grows.
+`array_rate_per_locus_branch` keeps `branches=OBSERVED_BRANCHES` by default while
+`power_for` takes the test's branch count as an argument, which is why the two
+can differ without anything being mixed.
+
+**The trap, stated plainly for whoever edits this next.** If a later session
+"updates" `OBSERVED_BRANCHES` from 41 to 95 while leaving
+`OBSERVED_ARRAY_CHANGES` at 2, it silently halves the estimated rate:
+
+    2 / 95  =  0.021 per locus-branch, against 0.0488
+
+and every power figure falls with it. **Numerator and denominator have to come
+from the same panel.** `OBSERVED_BRANCHES` belongs to the panel in which the two
+changes were observed and is not the panel the test will run on. If the two
+changes turn out to have been found across a different subset than 48/7, that
+changes the numerator's panel and both numbers move together.
+
+The reverse error is just as available: carrying 95 branches *and* claiming the
+2 changes as if they had been found in all of them would overstate exposure for
+the observed events. Neither is a judgement call; one of them is simply true.
+
+### 4.2 Singleton lineages contribute nothing, so the headline count is not the exposure
+
+A change is called by comparing isolates **within** a clonal lineage, so a
+lineage with one member supports no comparison at all. The exposure is the number
+of isolates **beyond one per lineage**:
+
+    branches = isolates - lineages  =  215 - 120  =  95
+
+This already excludes every singleton, whatever the size distribution: 120
+singletons would give 95 branches only if the other lineages held 95 extra
+members between them. So **the 215 is not the exposure and must never be used as
+one** — nor is the 181, which is the count of runs deposited in this project and
+says nothing about clone structure by itself.
+
+Two consequences for Gate 0 step 1:
+
+- The run table report should give **the number of lineages with two or more
+  members and the resulting branch count**, not the headline strain count. The
+  branch count is what every power figure consumes.
+- That count is sensitive to where the clone-calling threshold is drawn. The
+  publication's 120 lineages came from a dendrogram cutoff chosen in that study,
+  and `hypothesis.md` §3 requires the clone structure to be **rebuilt
+  independently** rather than inherited. A different cutoff moves the branch count
+  a long way, so the rebuilt figure is reported with the cutoff that produced it.
+
+### 4.3 What is actually verified about the 181, and what is not
+
+The publication's statements have now been read twice from the source and are not
+a transcription error on this side. That is **two readings of one source, not two
+independent sources**. What remains unread is the **run table itself**: whether
+the deposited project really holds 181 runs of ordinary whole-genome sequencing,
+and whether any of them are bisulfite runs, which cannot be used for adjacency.
+Both the National Center for Biotechnology Information and the European
+Nucleotide Archive were unreachable from the environment this was drafted in, so
+the figure stands as a published statement and Gate 0 step 1 is what turns it
+into a count.

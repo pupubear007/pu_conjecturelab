@@ -96,6 +96,22 @@ PUBLISHED_STUDY_LINEAGES = 120
 #      across a branch ladder so a different rebuild can be read off.
 
 BRANCHES_WHOLE_PUBLISHED_STUDY = PUBLISHED_STUDY_STRAINS - PUBLISHED_STUDY_LINEAGES  # 95
+# WHY isolates MINUS lineages: a change is called by comparing isolates WITHIN a
+#      lineage, so a lineage with one member supports no comparison. This counts
+#      the isolates beyond one per lineage and so already excludes every
+#      singleton, whatever the size distribution. The headline 215, and the 181,
+#      are NOT exposures and must never be used as one.
+#
+# *** DO NOT RAISE OBSERVED_BRANCHES TO THIS NUMBER. *** The 2 reported changes
+#      were seen in the 48-isolate, 7-lineage subset, which is 41 branches, and
+#      the rate's numerator and denominator have to come from the same panel.
+#      Setting OBSERVED_BRANCHES to 95 while OBSERVED_ARRAY_CHANGES stays at 2
+#      silently halves the estimated rate, from 0.0488 to 0.021 per locus-branch,
+#      and drags every power figure down with it. A larger panel does not come
+#      with more observed changes; it supplies more EXPOSURE at the rate
+#      estimated from the subset, which is what this script evaluates by keeping
+#      the calibration at OBSERVED_BRANCHES and passing the test's branch count
+#      to power_for separately. Written out in design_notes.md section 4.1.
 
 BRANCHES_PROJECT_PRORATED = int(round(
     PUBLISHED_PROJECT_STRAINS * BRANCHES_WHOLE_PUBLISHED_STUDY / PUBLISHED_STUDY_STRAINS))  # 80
@@ -217,10 +233,22 @@ def main():
     print("  the registered target at the registered minimum ratio, and no new material")
     print("  is needed for a verdict at all.")
     print()
+    print("  TWO WAYS OF USING THAT FIGURE ARE WRONG, and design_notes.md section 4")
+    print("  writes both out. The rate above is calibrated on the 41 branches the 2")
+    print("  reported changes came from; a larger panel supplies more EXPOSURE at")
+    print("  that rate and brings no further observed changes with it. Raising")
+    print("  OBSERVED_BRANCHES to 95 while the change count stays at 2 would halve the")
+    print("  estimated rate and understate power. And the exposure is isolates minus")
+    print("  lineages, never the headline 215 or 181: a singleton lineage supports no")
+    print("  within-lineage comparison and contributes nothing.")
+    print()
     print("  Two things have to be settled before that is acted on, and neither is")
     print("  settled here:")
-    print("    (a) how many of the 181 strains sit in multi-member clonal groups, from")
-    print("        the run table and an independent clone rebuild, not inherited; and")
+    print("    (a) how many of the 181 strains sit in MULTI-MEMBER clonal groups, from")
+    print("        the run table and an independent clone rebuild, not inherited. The")
+    print("        report wanted is the count of lineages with two or more members and")
+    print("        the branch count that follows, with the clone-calling cutoff that")
+    print("        produced it; and")
     print("    (b) how many array loci the genome carries -- Gate 0 step 2, still open,")
     print("        and the question the whole grid turns on.")
     print()

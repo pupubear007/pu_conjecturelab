@@ -72,10 +72,22 @@ exposure is their product (parameters.json -> statistical_unit).
   the registered target at the registered minimum ratio, and no new material
   is needed for a verdict at all.
 
+  TWO WAYS OF USING THAT FIGURE ARE WRONG, and design_notes.md section 4
+  writes both out. The rate above is calibrated on the 41 branches the 2
+  reported changes came from; a larger panel supplies more EXPOSURE at
+  that rate and brings no further observed changes with it. Raising
+  OBSERVED_BRANCHES to 95 while the change count stays at 2 would halve the
+  estimated rate and understate power. And the exposure is isolates minus
+  lineages, never the headline 215 or 181: a singleton lineage supports no
+  within-lineage comparison and contributes nothing.
+
   Two things have to be settled before that is acted on, and neither is
   settled here:
-    (a) how many of the 181 strains sit in multi-member clonal groups, from
-        the run table and an independent clone rebuild, not inherited; and
+    (a) how many of the 181 strains sit in MULTI-MEMBER clonal groups, from
+        the run table and an independent clone rebuild, not inherited. The
+        report wanted is the count of lineages with two or more members and
+        the branch count that follows, with the clone-calling cutoff that
+        produced it; and
     (b) how many array loci the genome carries -- Gate 0 step 2, still open,
         and the question the whole grid turns on.
 

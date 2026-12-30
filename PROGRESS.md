@@ -164,7 +164,15 @@ What was settled, in the order it matters.
   isolates or 20–58 ascospore progeny rests on the panel being 48. The registered
   figures are **not changed**: the run table has not been read, and §3 requires
   clone structure to be rebuilt rather than inherited. Gate 0 step 1 settles it,
-  and it is the first thing to run.
+  and it is the first thing to run. **How the figure may and may not be used** is
+  set out in `design_notes.md` §4 and registered as the R2.4 addendum, because two
+  readings of it are wrong and one is the kind of mistake made while tidying up:
+  the rate's denominator stays tied to the 41 branches the 2 reported changes came
+  from, so raising the registered branch count to 95 while the change count stays
+  at 2 would halve the estimated rate; and exposure is isolates minus lineages,
+  never the headline 215 or 181, because a singleton lineage supports no
+  within-lineage comparison. Step 1 therefore reports the count of lineages with
+  two or more members and the clone-calling cutoff behind it.
 - **G0.1 passes, exactly.** 2 × 150 bp paired end on an Illumina NovaSeq 6000,
   about 1.2 Gb per sample, implying ~31× mean depth — a *ceiling* on per-locus
   spanning depth inside a repeat. Measured from the deposit publication, not the
