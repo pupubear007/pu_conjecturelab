@@ -17,15 +17,17 @@
     },
     "observed_isolates": {
       "value": 48,
-      "why": "The panel in which the two changes were seen, accession PRJNA1120954.",
-      "range": "As published.",
-      "check": "Confirmed against the accession at Gate 0 step 1."
+      "why": "The panel in which the two changes were seen, as the conjecture entry states it for accession PRJNA1120954.",
+      "range": "As published by the conjecture.",
+      "check": "Confirmed against the accession at Gate 0 step 1.",
+      "CONTRADICTED_2026_12_30": "The publication that deposited PRJNA1120954 (Jenkins et al. 2025, see sources -> jenkins2025) states '181 of which were sequenced in this study (available in NCBI under BioProject PRJNA1120954)', within a set of 215 strains in which 120 clonal lineages were identified. The conjecture's 48 is therefore most likely a SUBSET of the project and not the project. Which it is has not been settled: the per-run table could not be read from the drafting environment, where both the National Center for Biotechnology Information and the European Nucleotide Archive are unreachable. Gate 0 step 1 on the cluster settles it. The figure is NOT changed here, because changing a registered calibration on a publication's prose rather than on the run table would be exactly the kind of quiet edit this file exists to prevent. The consequence if it is borne out is in log/power_c092_gate0_update.txt RESULT 2 and it is large: at three or more array loci the existing public data would reach the registered target at the registered minimum ratio, and the recorded conclusion that a decisive test needs 208 new isolates or 20-58 ascospore progeny would no longer hold."
     },
     "observed_clonal_lineages": {
       "value": 7,
       "why": "Stated in the conjecture entry; clone structure there was established from 481 single-nucleotide polymorphisms in short-read contigs.",
       "range": "As published.",
-      "check": "Aim 1 rebuilds clone structure independently rather than inheriting it (hypothesis.md section 3). If the rebuilt structure gives a different lineage count, the power analysis is rerun with the new value."
+      "check": "Aim 1 rebuilds clone structure independently rather than inheriting it (hypothesis.md section 3). If the rebuilt structure gives a different lineage count, the power analysis is rerun with the new value.",
+      "CONTRADICTED_2026_12_30": "The same publication reports 120 clonal lineages among its 215 strains. Branch count is isolates minus lineages whatever the size distribution of the lineages, so the whole 215-strain set carries 95 branches against the 41 registered here. Unchanged for the same reason as observed_isolates, and for one more: hypothesis.md section 3 requires the clone structure to be rebuilt independently rather than inherited, so a lineage count read out of a paper could not replace this even if the run table confirmed the strain count."
     },
     "independent_branches": {
       "value": 41,
@@ -165,7 +167,17 @@
       "why": "A 150 bp read spans the median 49 nt unit with at least 50 bp anchoring on each side. Shorter reads cannot anchor two distinct exons unambiguously.",
       "range": "Sufficient for ADJACENCY inference only. It is NOT sufficient to span a whole array: at 8 to 27 units of median 49 nt an array is 392 to 1323 nt, so no 150 bp read and no 300 bp fragment spans it, and the exon COUNT can never be read directly from short reads.",
       "check": "Gate 0 step 1 against the accession.",
-      "source": "Halman A, Lonsdale A, Oshlack A (2024) Curr Protoc, doi:10.1002/cpz1.70010, on the underestimation of repeats longer than the fragment"
+      "source": "Halman A, Lonsdale A, Oshlack A (2024) Curr Protoc, doi:10.1002/cpz1.70010, on the underestimation of repeats longer than the fragment",
+      "MEASURED_2026_12_30": "G0.1 PASSES, exactly at the criterion with nothing to spare. PRJNA1120954 was sequenced paired end on an Illumina NovaSeq 6000 at 2 x 150 cycles, yielding about 1.2 Gb per sample (sources -> jenkins2025). Measured from the publication, not from the run table, which could not be reached; Gate 0 step 1 confirms it against the table itself."
+    },
+    "longest_readable_unit_length_nt": {
+      "value": 74,
+      "formula": "(minimum_read_length_nt - 1) // 2",
+      "why": "NEW AT GATE 0, and it is a gap in the registered design rather than a convenience. A read can say WHICH two units are adjacent only if it holds two complete adjacent units, because the positions that distinguish one unit from another are spread through the unit rather than gathered at its edge, and at the registered purity floor of 70 percent a half unit may carry no distinguishing position at all. At 150 bp that caps the readable unit length at 74 nt. Above it, detection is zero at any depth whatever. control_loci.unit_length_nt admits control repeats anywhere in 45 to 130 nt, so a control above 74 nt would contribute exposure and no possible call -- which DEPRESSES THE CONTROL RATE and INFLATES THE ARRAY-TO-CONTROL RATIO, the same direction of bias that distinct_unit_sequences_minimum was added in Revision 1 to close. Array units sit at a median of 49 nt and are read well, so the bias is one-sided.",
+      "range": "Recomputed from the read length. At 200 bp it is 99 nt, at 300 bp 149 nt. No short-read length in use reaches a 130 nt unit, which needs 261 bp.",
+      "check": "detection_c092_gate0.py RESULT 2 prints detection across the whole 45 to 130 nt band: 0.9876 at 45 nt, 0.9718 at 49 nt, 0.1828 at 70 nt, 0.0079 at 74 nt and 0.0004 at 75 nt, all at 20x depth. The cut sits where the geometry puts it. gate0_lib.classify rejects a locus above it with the reason recorded, and test_gate0_lib.py asserts a 100 nt unit is rejected.",
+      "added_in": "Revision 2, Gate 0",
+      "remedy_proposed_not_adopted": "Match control unit length to the array's within a factor, as unit count already is, rather than inside a shared band. A factor of 1.5 on a 49 nt array unit gives 32 to 73 nt, every value of which is readable at 150 bp. The alternative is to keep the band and weight each locus by its own simulated detection, which leaves the thin end of the band contributing almost no exposure. Not adopted unilaterally: it is a change to a matching criterion and belongs to the registration."
     },
     "minimum_spanning_depth": {
       "value": 20,
@@ -177,7 +189,22 @@
       "value": 0.80,
       "why": "*** THIS IS A GUESS. *** The real value comes from the per-locus read simulation and cannot be known before Gate 0 reports read length and spanning depth. 0.80 is a deliberately optimistic placeholder, so that every power figure computed with it is an upper bound: if detection is worse, power is worse.",
       "range": "0 to 1. Results are printed at 1.00, 0.80 and 0.50 so the reader sees the span rather than one guessed point.",
-      "check": "Gate 0 replaces it. Until then every power figure in log/power_c092_aim1.txt is labelled an upper bound."
+      "check": "Gate 0 replaces it. Until then every power figure in log/power_c092_aim1.txt is labelled an upper bound.",
+      "PARTLY_MEASURED_2026_12_30": "Detection splits into two terms and only one of them has been measured. GEOMETRIC term -- whether reads can anchor an exon-order change at all -- is 0.9718 at the Gate 0 minimum spanning depth of 20x and 0.9989 at the mean depth implied by the published yield, for a 49 nt unit at 150 bp reads (detection_c092_gate0.py RESULT 1). So the claim recorded in 'why' above is WRONG IN ITS DIRECTION: on geometry 0.80 is pessimistic, not optimistic. MAPPING AND CALLING term -- whether a read that covers a junction can be assigned to the right locus and the right pair of units, among units only 70 percent identical and possibly among paralogous array copies -- is NOT measured and cannot be measured without the sequences. The whole of the 0.20 shortfall the guess budgets must come from that term. The value is left at 0.80 because replacing it with a geometric ceiling would state a measurement of the wrong quantity; Gate 0 step 5 on the cluster measures the product, which is the quantity this field means."
+    },
+    "detection_probability_geometric_ceiling": {
+      "value": 0.9718,
+      "why": "NEW AT GATE 0. The geometric component of detection at the measured read length of 150 bp and the Gate 0 minimum spanning depth of 20x, for a 49 nt unit, under the registered calling rules R1 and R2. A junction is readable by a read that covers it with one complete unit on each side; the count of such reads is Poisson with mean depth x (read_length - 2 x unit_length + 1) / read_length, and the rule needs at least 3 of them.",
+      "range": "A CEILING on true detection. Mis-assignment between near-identical units, mis-mapping from paralogous copies and sequencing error at the junction are not modelled and can only lose calls. At the implied mean depth of about 31x it is 0.9989; at 10x it falls to 0.6853 and at 5x to 0.2605, so it is a ceiling that depends sharply on the spanning depth Gate 0 step 3 measures.",
+      "check": "The exact calculation agrees with a simulation that places individual reads at random to within 0.0022 at 120,000 replicates. Degenerate cases asserted: a unit above the readable ceiling gives exactly zero at any depth, zero depth gives zero, very deep sequencing of a pure culture approaches one, and a parental fraction above the R2 threshold gives approximately zero however deep. Monotone in depth and decreasing in heterokaryosis. All in detection_c092_gate0.py run_checks.",
+      "added_in": "Revision 2, Gate 0"
+    },
+    "residual_heterokaryosis_fraction": {
+      "value": null,
+      "why": "*** NEW AT GATE 0, AND A GUESS WHERE IT IS NOT ZERO. *** The fraction of a culture still carrying the parental exon order. It was on no list before, and it should have been: rule R2 calls a change only where under 10 percent of informative reads support the parental order, so a culture that is not clonally pure fails R2 outright. detection_c092_gate0.py RESULT 4 measures the shape of that failure and it is not a gentle decline. At a parental fraction of 0.05 detection is 0.71 at 20x; at 0.10 it is 0.51; at 0.20 it is 0.25 at 20x and only 0.06 at 100x. DEEPER SEQUENCING MAKES IT WORSE, because more depth makes the parental fraction easier to see. An isolate that was not single-hyphal-tip purified therefore contributes exposure to the denominator while being unable to yield a call, which is again the direction that favours the conjecture.",
+      "range": "0 to 1. Carried as the span [0, 0.05, 0.10, 0.20] rather than a point, as the meiotic multiplier is. Single-hyphal-tip purification is routine in this species, so 0 is the design assumption, but no measurement of residual heterokaryosis in this panel exists and the registration does not record whether the isolates were purified that way.",
+      "check": "Measured per isolate at Gate 0 step 3, as the fraction of reads at each array locus supporting the parental order. gate0_03_spanning_depth.sbatch records it.",
+      "added_in": "Revision 2, Gate 0"
     }
   },
 
@@ -219,6 +246,44 @@
     "verdict": "Stage 2 of hypothesis.md section 7 is NOT entered on PRJNA1120954 alone. The registered outcome is an upper bound on the rate ratio plus a statement of the material a decisive test requires. This was pre-registered as a complete result."
   },
 
+  "array_discovery": {
+    "_about": "NEW AT GATE 0, Revision 2. The numbers that decide whether a tandem repeat found in the reference genome is called a one-codon-exon array. The logic is gate0_lib.py and is verified on synthetic sequence by test_gate0_lib.py before it is pointed at the real genome; the genome scan itself is gate0_02_discovery.sbatch and has NOT been run, because the cloud session that wrote it cannot reach the National Center for Biotechnology Information.",
+
+    "maximum_exon_length_nt": {
+      "value": 6,
+      "why": "A one-codon exon is 3 nt. Six allows a unit carrying a second codon, so that an array is not missed for one irregular unit, while still excluding ordinary small exons, which in fungi run to tens of nucleotides.",
+      "range": "3 to 15. Above about 15 the scan stops being specific for the one-codon architecture the conjecture describes.",
+      "check": "The discovery report prints the exon-length distribution of every array it calls, so a value chosen too loosely is visible rather than silent."
+    },
+    "phase_tolerance_nt": {
+      "value": 2,
+      "why": "How far the intron start of one unit may sit from the array's phase and still count as in phase. A unit that has gained or lost a nucleotide shifts by that much without ceasing to belong to the array, and the conjecture's own report of a change 'losing about eight codons' shows units are gained and lost. Zero would reject a real array carrying one insertion or deletion; a large value gives back the specificity the phase test exists to supply.",
+      "range": "0 to about 5. Above 5 at a 49 nt unit the tolerated window is a fifth of the unit and the phase test stops discriminating.",
+      "check": "gate0_lib.signature_chance_rate measures, on random sequence, how often the phase test is fooled at this tolerance. At a 49 nt unit it is 0.0003 per random 12-unit repeat. The discovery report prints that rate beside every array call."
+    },
+    "array_phase_support_minimum": {
+      "value": 0.60,
+      "why": "The fraction of a repeat's units that must agree on WHERE the intron starts before the repeat is called an array. Not 1.0, because a real array tolerates a degraded unit and because splice sites are read here from sequence alone rather than from transcripts. Not 0.5, because at half the units the call rests on a coin toss. APPLIED TO PHASE-CONSISTENT SUPPORT, NEVER TO THE PLAIN SIGNATURE FRACTION -- see the next entry, which is why.",
+      "range": "0.5 to 1.0. The discovery report prints every candidate's support, so moving the cut shows the loci it adds or drops. Loci between 0.40 and this cut are reported as INDETERMINATE rather than forced either way, the same treatment hypothesis.md R1.2 gives borderline loci in the translation gate.",
+      "check": "test_gate0_lib.py plants an array in which every unit carries the signature and requires support of 1.00, and plants a repeat with no splice sites and requires 0.00."
+    },
+    "signature_false_call_rate_measured": {
+      "value": {
+        "per_unit_any_rotation_49nt": 0.6292,
+        "per_repeat_in_phase_49nt": 0.0003
+      },
+      "why": "MEASURED, and it changed the method. A tandem repeat unit is circular -- a repeat finder reports a locus boundary wherever its seed landed and cannot know the biological unit begins at the exon -- so the splice-site test has to be rotation-invariant. Made rotation-invariant, it is almost worthless on its own: a RANDOM 49 nt sequence carries a GT..AG pair in a valid geometry at some rotation 63 percent of the time, rising to 93 percent at 130 nt. Calling arrays on the fraction of units carrying the signature would therefore have called roughly a third of random tandem repeats an array. Requiring the units to AGREE ON PHASE fixes it: a real array is in phase by construction, chance hits fall at random rotations, and the false-call rate drops from 0.63 per unit to 0.0003 per repeat, a factor of about two thousand.",
+      "range": "Measured at 4,000 replicates per period over 45 to 130 nt; the per-unit rate rises with unit length, the in-phase rate stays at or below 0.0005 throughout.",
+      "check": "gate0_lib.signature_chance_rate, with the measurement repeated inside test_gate0_lib.py section 1b, which asserts the per-unit rate exceeds 0.4 and the in-phase rate falls below 0.01. The first version of this library used the plain fraction and the test caught it: a planted, perfectly good array scored 0.00 and random repeats scored above the cut."
+    },
+    "mapping_quality_minimum": {
+      "value": 20,
+      "why": "A CONVENTION, NOT A MEASUREMENT. bwa gives a low mapping quality to a read it could place almost as well elsewhere, and 20 is the usual cut for 'placed with confidence'. Used to count the spanning depth that the adjacency calls can actually use, as distinct from total depth.",
+      "range": "0 to 60.",
+      "check": "gate0_03_spanning_depth.sbatch reports depth BOTH ways, all reads and uniquely mapping reads, so a locus where the two differ sharply is identifiable. That difference is itself the G0.3 mis-mapping measurement."
+    }
+  },
+
   "cluster_conventions": {
     "log_directory": {
       "value": "log/",
@@ -257,6 +322,12 @@
       "citation": "Buard J, Bourdet A, Yardley J, Dubrova Y, Jeffreys AJ (1998) Influences of array size and homogeneity on minisatellite mutation. EMBO Journal 17:3495-3502.",
       "used_for": "Instability rises steadily and non-linearly with array size at the human CEB1 minisatellite, across three orders of magnitude between alleles, and duplication events cluster within homogeneous segments. This is why the denominator is per locus and not per unit, and why unit count and purity are matched.",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1170686"
+    },
+    {
+      "id": "jenkins2025",
+      "citation": "Recombination and transposition drive genomic structural variation potentially impacting life history traits in a host-generalist fungal plant pathogen. BMC Biology, 2025. Preprint: bioRxiv 2024.07.02.600549v2.",
+      "used_for": "The deposit publication for PRJNA1120954. Source of the measured read length and platform ('Paired end Illumina sequencing was conducted at Genomics WA on a NovaSeq 6000 flowcell at 2 x 150 cycles', yielding '1.2 Gb per sample'), and of the panel size that contradicts the registered 48 isolates in 7 lineages ('181 of which were sequenced in this study (available in NCBI under BioProject PRJNA1120954)'; 'It includes 215 strains'; 'We identified 120 clonal lineages'). Read on 2026-12-30 from the PubMed Central copy, because the run table itself was unreachable: both the National Center for Biotechnology Information and the European Nucleotide Archive are blocked from the drafting environment's network. Everything taken from it is a published statement, not a measurement off the run table, and Gate 0 step 1 replaces it.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12036203/"
     },
     {
       "id": "halman2024",

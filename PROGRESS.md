@@ -11,7 +11,7 @@ Review this file from the start before listing what is open or missing.
 | M1 | Conjecture 92 pre-registration committed before any data seen | **done** 2026-12-30 |
 | M1b | Research proposal, three aims | **done** 2026-12-30 |
 | M1c | Power calculation, revised control definition, short-read assessment, ascospore design, manuscript draft | **done** 2026-12-30 |
-| M2 | Gate 0 — read length, depth, array copy number, control locus count | open — protocol written, needs a run on MSI |
+| M2 | Gate 0 — read length, depth, array copy number, control locus count | **part done** 2026-12-30 — read length measured and G0.1 passes; detection's geometric term computed; locus discovery written, checked on synthetic sequence and **not yet run** (needs the reference genome, which the cloud session cannot reach) |
 | M3 | **92-C translation gate** — in-frame splicing to HET from own RNA sequencing | open — moved ahead of the rate test; needs M2 locus discovery only |
 | M4 | 92-A array adjacency genotypes, own and public isolates | blocked by M2 |
 | M5 | 92-B matched-repeat rate test → **bound, or verdict if exposure allows** | blocked by M4 |
@@ -29,8 +29,13 @@ changed what the rate test can deliver.
 Documents in force: [`PLAN.md`](PLAN.md) (scope and rules),
 [`PROPOSAL.md`](PROPOSAL.md) (the three aims),
 [`conjectures/c092_het_one_codon_exons/hypothesis.md`](conjectures/c092_het_one_codon_exons/hypothesis.md)
-(pre-registration — original **plus Revision 1**; thresholds and decision rules;
-do not change a parameter anywhere else without dating a change there first),
+(pre-registration — original **plus Revision 1 plus Revision 2**; thresholds and
+decision rules; do not change a parameter anywhere else without dating a change
+there first. Revisions are **appended, never substituted**, so the record shows
+what moved and when),
+[`conjectures/c092_het_one_codon_exons/RUNBOOK_GATE0.md`](conjectures/c092_het_one_codon_exons/RUNBOOK_GATE0.md)
+(**what is left to run on the cluster**, in order, with the `rsync` first and with
+each step's effect on `parameters.json` named),
 [`conjectures/c092_het_one_codon_exons/parameters.json`](conjectures/c092_het_one_codon_exons/parameters.json)
 (**single source of truth for every fixed number** — where a script or document
 disagrees with it, it is right and they are stale),
@@ -55,22 +60,41 @@ so the record shows what moved.
    changes already span every array locus in the genome, that route is closed and
    the detectable ratio is unreachable at every locus count. Goes to the
    catalogue maintainers; Gate 0 step 2 settles how many loci the genome carries.
-2. **Does PRJNA1120954 have reads of 150 bp or longer?** Still unverified — the
-   National Center for Biotechnology Information is not reachable from the
-   drafting environment. Gate 0 step 1. Commands in
-   `conjectures/c092_het_one_codon_exons/scripts/README.md`.
-   *Partly answered in scope:* even at 150 bp, short reads can read array
-   *adjacency* but can never give an exon *count* (§R1.6), so this gate now
-   decides whether adjacency is possible, not whether counting is.
+1b. **Is PRJNA1120954 a panel of 48 isolates in 7 lineages, or of 181 strains?**
+   **NEW on 2026-12-30, and it ranks with question 1.** The deposit publication
+   says 181 newly sequenced strains inside a 215-strain, 120-lineage set; the
+   registration says 48 in 7. If the larger figure holds, three or more array
+   loci make the existing public data sufficient for a verdict. Gate 0 step 1,
+   and it is the first thing to run.
+2. **Does PRJNA1120954 have reads of 150 bp or longer?** **ANSWERED
+   2026-12-30 — yes, exactly 150.** 2 × 150 bp paired end on an Illumina NovaSeq
+   6000, ~1.2 Gb per sample, from the deposit publication (Revision 2 §R2.1).
+   G0.1 passes with nothing to spare. Still to confirm against the run table
+   itself at Gate 0 step 1, which also reports the library strategy of every run,
+   since a bisulfite run cannot be used for adjacency.
+   *Answered in scope earlier:* even at 150 bp, short reads can read array
+   *adjacency* but can never give an exon *count* (§R1.6).
 3. **How many paralogous copies of the array-bearing HET gene does the
    *S. sclerotiorum* reference carry?** Unanswered. More than one makes
-   cross-copy mis-mapping a live confound.
+   cross-copy mis-mapping a live confound. The scan that answers it is written
+   and verified on synthetic sequence (`scripts/gate0_discover.py`, G0.3) and
+   needs the reference genome, so it is Gate 0 step 2 on the cluster.
 4. **Are there ≥ 30 control loci meeting the matching criteria?** Unanswered, and
    the target changed: **≥ 30 per class**, not 30 in total, because the two
    classes are scored separately and control loci are the cheap arm. The criteria
    themselves changed too (Revision 1 §R1.5): matched on unit length, unit count
    within a factor of 1.5, purity, and **distinct unit sequences ≥ 5**;
-   guanine-cytosine content demoted to recorded.
+   guanine-cytosine content demoted to recorded. *And a fifth criterion is now
+   proposed* (Revision 2 §R2.3): unit length matched **within a factor** rather
+   than inside a shared band, because above 74 nt a control cannot be read at a
+   150 bp read at any depth, and an unreadable control inflates the ratio toward
+   the conjecture. **Proposed, not adopted** — it is a matching criterion and the
+   decision is the registration's.
+4b. **Were the panel's isolates single-hyphal-tip purified?** **NEW 2026-12-30.**
+   Rule R2 fails almost regardless of depth once a culture carries over 10% of
+   the parental exon order, and deeper sequencing makes that worse rather than
+   better (Revision 2 §R2.5). Nothing in the registration records it. Measured
+   per isolate at Gate 0 step 3.
 5. **Which of my own whole-genome-sequenced isolates are clonal relatives?** Not
    blocking for the rate test, which starts on public data; matters for Aim 3a.
 6. **Are long reads available for any isolate?** *Answer sharpened:* not merely
@@ -78,6 +102,25 @@ so the record shows what moved.
    sought: spanning the array plus ≥ 1 kb of each flank, ≥ 20 spanning reads per
    locus per isolate, needed for perhaps a dozen isolates to calibrate the
    short-read inference for the rest.
+
+### Answered on 2026-12-30 by Gate 0
+
+- **"What detection probability does the measured read length give?"** Answered
+  for the geometric term: **0.9718 at 20× spanning depth and 0.9989 at the
+  implied mean depth**, for a 49 nt unit at 150 bp reads. The guessed 0.80 was
+  recorded as optimistic and on geometry is pessimistic. The **mapping and
+  calling** term is untouched and is now the whole of the shortfall. Revision 2
+  §R2.2.
+- **"Is the panel's power capped below the registered threshold against any
+  alternative?"** Answered: **no, not at the measured detection.** The ceiling is
+  0.84, above the 0.80 target. The panel at one array locus still cannot deliver
+  a verdict, but because the detectable ratio exceeds 200×, not because the
+  ceiling is too low. Revision 2 §R2.7.
+- **"How should a tandem repeat be called a one-codon-exon array?"** Answered,
+  after the obvious rule was measured and failed: a random 49 nt sequence carries
+  the splice signature at some rotation 63% of the time. Registered rule is
+  **phase agreement among the units**, which drops the false-call rate to 0.0003
+  per repeat. Revision 2 §R2.6.
 
 ### Answered on 2026-12-30
 
@@ -96,6 +139,90 @@ so the record shows what moved.
   Changed to per locus-branch, with unit count matched instead.
 
 ## Log
+
+### 2026-12-30 — M2 (part): Gate 0 measurements, and two contradictions
+
+Branch `c092-gate0-measurements`. Registered as
+[`hypothesis.md`](conjectures/c092_het_one_codon_exons/hypothesis.md) **Revision 2**,
+appended; Revision 1 and the original are untouched. **No sequence data were
+analysed.** The National Center for Biotechnology Information and the European
+Nucleotide Archive are both unreachable from the cloud session, so the genome
+scan is written, verified on synthetic sequence and left to be run on the
+cluster; the runbook is
+[`RUNBOOK_GATE0.md`](conjectures/c092_het_one_codon_exons/RUNBOOK_GATE0.md).
+
+What was settled, in the order it matters.
+
+- **The panel size is contradicted, and it is the largest thing Gate 0 found.**
+  The registration records 48 isolates in 7 clonal lineages, from the conjecture
+  entry. The publication that deposited PRJNA1120954 describes **181 newly
+  sequenced strains** inside a 215-strain set with **120 clonal lineages** — 95
+  branches against the registered 41. At the measured detection, three or more
+  array loci on a panel that size reach the registered target at the registered
+  3× minimum ratio, which would mean **the existing public data suffice for a
+  verdict and no new material is needed.** The recorded requirement of 208 field
+  isolates or 20–58 ascospore progeny rests on the panel being 48. The registered
+  figures are **not changed**: the run table has not been read, and §3 requires
+  clone structure to be rebuilt rather than inherited. Gate 0 step 1 settles it,
+  and it is the first thing to run.
+- **G0.1 passes, exactly.** 2 × 150 bp paired end on an Illumina NovaSeq 6000,
+  about 1.2 Gb per sample, implying ~31× mean depth — a *ceiling* on per-locus
+  spanning depth inside a repeat. Measured from the deposit publication, not the
+  run table.
+- **The detection guess was wrong in its direction.** 0.80 was recorded as
+  "deliberately optimistic". Detection splits in two, and the **geometric** term —
+  whether reads can anchor a change at all — is **0.9718 at 20× and 0.9989 at the
+  implied mean depth** for a 49 nt unit. So on geometry 0.80 is *pessimistic*,
+  and the entire 0.20 shortfall it budgets has to come from the **mapping and
+  calling** term, which is unmeasurable without the sequences. The registered
+  value stays at 0.80, because replacing it with a geometric ceiling would state
+  a measurement of the wrong quantity. What this does is narrow what Gate 0
+  step 5 still has to do.
+- **The recorded headline no longer holds as written.** "Below the registered 80%
+  threshold against any alternative whatever" becomes a ceiling of **0.84**, which
+  clears the threshold. The conclusion survives but its reason changes: at one
+  array locus the detectable ratio is still above 200×, so the panel still cannot
+  deliver a verdict — it *needs an absurd effect size* rather than being *capped
+  below the threshold*. Corrected in that direction, not rescued.
+- **A gap in the control matching, running in the conjecture's favour.** R1.5
+  criterion 1 matches unit length by a shared 45–130 nt *band*, not by value. A
+  150 bp read can hold two complete adjacent units only up to **74 nt**, and above
+  80 nt detection is **zero at any depth**. Array units sit at 49 nt and read
+  well; a longer control contributes exposure and no possible call, depressing
+  the control rate and inflating the ratio — the same one-sided bias criterion 4
+  was added to close. A remedy is **proposed and not adopted**: match unit length
+  within a factor, as unit count already is. The code rejects unreadable loci and
+  lists them, which is one line to reverse, and no result depends on it yet.
+- **Residual heterokaryosis is load-bearing and was not recorded anywhere.** Rule
+  R2 fails almost regardless of depth once a culture carries over 10% of the
+  parental order, and **deeper sequencing makes it worse** rather than better. Now
+  carried as a span and measured per isolate at step 3.
+- **The array-calling rule had to be measured before it could be trusted.** The
+  obvious rule — count units carrying a GT…AG pair — fails: a *random* 49 nt
+  sequence carries the signature at some rotation **63%** of the time, so it would
+  have called about a third of random tandem repeats an array. Rotation
+  invariance is unavoidable (a repeat finder cannot know where the unit begins)
+  and is what destroys specificity. Registered fix: **the units must agree on the
+  phase**, within 2 nt. False-call rate drops to **0.0003** per repeat, a factor of
+  about two thousand. The scan reports that measured rate beside every call.
+
+New files, all standard-library Python or plain shell:
+`scripts/detection_c092_gate0.py` (+ `log/detection_c092_gate0.txt`),
+`scripts/power_c092_gate0_update.py` (+ `log/power_c092_gate0_update.txt`, which
+imports the committed power script unchanged rather than replacing it),
+`scripts/gate0_lib.py` with `scripts/test_gate0_lib.py` (26 checks on synthetic
+sequence, all passing — it caught the two real defects above),
+`scripts/gate0_discover.py`, `scripts/gate0_collate_depth.py`, and the three
+cluster scripts `gate0_01_runinfo.sh`, `gate0_02_discovery.sbatch`,
+`gate0_03_spanning_depth.sbatch`. Every fixed number introduced is in
+`parameters.json` with its value, reason, range and check; the new
+`array_discovery` section holds those, and `gate0_lib.py` reads its constants
+from that file at import so the two cannot drift.
+
+Still a guess after Gate 0: the mapping-and-calling term of detection; the
+meiotic rate multiplier, untouched; residual heterokaryosis, new to the list;
+and `array_loci_the_changes_fell_on`, still null and still answerable only by the
+catalogue maintainers.
 
 ### 2026-12-30 — M1c: power calculation, revised controls, manuscript draft
 

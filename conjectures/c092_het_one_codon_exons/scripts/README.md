@@ -152,3 +152,34 @@ Then re-run `power_c092_aim1.py` with the measured value.
   why that value (or that it is a guess), its range of validity, and the check
   that shows it behaves — with the authoritative copy in `../parameters.json`.
   Where a script and that file disagree, the file is right and the script is stale.
+
+---
+
+## Added 2026-12-30 — Gate 0 (Revision 2)
+
+The order above still holds. These are the scripts that implement it, and the
+runbook that sequences them for the cluster is
+[`../RUNBOOK_GATE0.md`](../RUNBOOK_GATE0.md) — start there, not here.
+
+**Run already, needing no data** (both standard-library Python, output committed):
+
+| Script | What it settles | Output |
+|---|---|---|
+| `detection_c092_gate0.py` | the **geometric** part of Gate 0 step 5: 0.9718 at 20×, 0.9989 at the implied mean depth; and the 74 nt readable unit-length ceiling | `../log/detection_c092_gate0.txt` |
+| `power_c092_gate0_update.py` | power at the measured values. Imports `power_c092_aim1.py` unchanged rather than replacing it, so the two outputs compare line for line | `../log/power_c092_gate0_update.txt` |
+
+**Written, verified on synthetic sequence, NOT yet run on real data:**
+
+| Script | Step | What it settles |
+|---|---|---|
+| `gate0_01_runinfo.sh` | step 1 | read length, layout, bases per run — and whether the project holds 48 samples or 181 |
+| `gate0_02_discovery.sbatch` → `gate0_discover.py` | step 2 | G0.3, G0.4, G0.5 |
+| `gate0_03_spanning_depth.sbatch` → `gate0_collate_depth.py` | step 3 | G0.2, plus residual heterokaryosis per isolate |
+
+`gate0_lib.py` holds the discovery logic and reads every constant from
+`../parameters.json` at import, so it cannot drift from that file.
+`test_gate0_lib.py` checks it on synthetic sequence with planted arrays and
+controls — run it anywhere, and `gate0_02_discovery.sbatch` runs it as a gate
+before touching the genome. It is not decoration: it caught two real defects
+while the library was being written, one of which (the phase problem of §R2.6)
+would have called a third of random tandem repeats an array.

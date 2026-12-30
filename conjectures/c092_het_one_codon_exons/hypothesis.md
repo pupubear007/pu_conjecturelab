@@ -555,3 +555,205 @@ that file and any script or document disagree, that file is correct.
 | Work order | Aim 1 then Aim 2 | **Aim 2 frame test first**, asymmetric gate | cheapest, and decides whether the claim has an object |
 | 3× floor | justified by unit-length mismatch | retained, justified by **power** | matching removed the original reason |
 | Frame support | not specified | **≥ 10 in-frame junctions**, sufficiency at **100 reads** | fixes what counts as absence of evidence |
+
+---
+
+# Revision 2 — 2026-12-30, Gate 0 measurements
+
+Appended, not substituted: Revision 1 and the original registration stand above
+as written, and the table in §R1.9 is not edited. This revision records what
+Gate 0 measured, what it contradicted, and one gap it opened in the matching
+criteria that is **proposed and not adopted**.
+
+**No sequence data have been analysed.** Everything here rests on the
+publication that deposited the primary accession, on arithmetic from the
+registered rules, and on code verified against synthetic sequence whose answer
+was known in advance. The genome scan itself has not been run: the environment
+this revision was drafted in cannot reach the National Center for Biotechnology
+Information or the European Nucleotide Archive, so locus discovery is written as
+a cluster job and remains open.
+
+## R2.1 G0.1 — read length, measured. PASSES, with nothing to spare
+
+PRJNA1120954 was sequenced paired end on an Illumina NovaSeq 6000 at 2 × 150
+cycles, about 1.2 Gb per sample
+([`parameters.json`](parameters.json) → `sources` → `jenkins2025`). The criterion
+is ≥ 150 bp and the measurement is exactly 150. Taken from the deposit
+publication, not from the run table, which was unreachable; Gate 0 step 1 on the
+cluster confirms it against the table.
+
+Over a 38.3 Mb assembly, 1.2 Gb implies about 31× mean depth. That is a
+**ceiling** on per-locus spanning depth inside a tandem repeat, where reads that
+cannot be placed uniquely are discarded. Gate 0 step 3 measures the real figure.
+
+## R2.2 Detection probability — the guess was wrong in its direction
+
+§R1.4 recorded 0.80 as "deliberately optimistic", making every power figure an
+upper bound. Detection splits into two terms and only one of them was ever about
+geometry:
+
+- **Geometric** — can reads anchor an exon-order change at all. Computed at the
+  measured read length and the Gate 0 minimum depth: **0.9718 at 20×, 0.9989 at
+  the implied mean depth**, for a 49 nt unit under rules R1 and R2
+  ([`log/detection_c092_gate0.txt`](log/detection_c092_gate0.txt) RESULT 1). On
+  geometry the guess is **pessimistic**, not optimistic.
+- **Mapping and calling** — can a read that covers a junction be assigned to the
+  right locus and the right pair of units, among units only 70% identical and
+  possibly among paralogous copies. **Not measured, and not measurable without
+  the sequences.**
+
+So the whole of the 0.20 shortfall the guess budgets has to come from the second
+term. The registered value is **left at 0.80**: replacing it with a geometric
+ceiling would state a measurement of the wrong quantity. Gate 0 step 5 measures
+the product, which is what the field means, and this revision narrows what that
+step still has to do rather than standing in for it.
+
+## R2.3 A gap in the matching criteria — PROPOSED, NOT ADOPTED
+
+R1.5 criterion 1 matches control repeats to the arrays by requiring both to lie
+in the 45–130 nt unit-length band. **It matches the band, not the value**, and at
+a 150 bp read the band is not uniform.
+
+A read can say *which* two units are adjacent only if it holds two complete
+adjacent units: at the registered purity floor of 70%, the positions that
+distinguish one unit from another are spread through the unit and a half unit may
+carry none of them. That caps the readable unit length at **74 nt**. Measured
+detection across the band at 20× depth: 0.9876 at 45 nt, 0.9718 at 49 nt, 0.1828
+at 70 nt, 0.0079 at 74 nt, **0.0000 at 80 nt and above, at any depth whatever**.
+
+Array units sit at a median of 49 nt and are read well. A control repeat anywhere
+above 74 nt contributes exposure and **no possible call**, which depresses the
+control rate and **inflates the array-to-control ratio in exactly the direction
+that favours the conjecture** — the same one-sided bias that criterion 4 was added
+in Revision 1 to close. Criterion 4 closed it for distinguishability; unit length
+reopens it.
+
+**Proposed remedy, for decision before any data:** match control unit length to
+the array's within a factor, as unit count already is under criterion 2. A factor
+of 1.5 on a 49 nt array unit gives 32–73 nt, all of it readable at 150 bp. The
+alternative is to keep the band and weight each locus by its own simulated
+detection, which is heavier and leaves the thin end of the band contributing
+almost no exposure.
+
+**What the code does meanwhile, stated plainly so it is not mistaken for a
+silent change:** `gate0_lib.classify` rejects a locus above the readable ceiling
+and records the reason, and the discovery report counts how many loci that was.
+No result depends on it, because no genome has been scanned. If the remedy is
+rejected, the behaviour is one line to change and the rejected loci are listed in
+`_rejected.tsv` so nothing has been lost.
+
+## R2.4 The panel size is contradicted, and this is the finding that matters most
+
+The registration records 48 isolates in 7 clonal lineages, taken from the
+conjecture entry. The deposit publication describes **181 newly sequenced
+strains** in this project, inside a 215-strain set in which **120 clonal lineages**
+were identified. Branch count is isolates minus lineages whatever the lineage
+size distribution, so the whole 215-strain set carries **95 branches** against the
+registered 41.
+
+Consequences, from [`log/power_c092_gate0_update.txt`](log/power_c092_gate0_update.txt)
+RESULT 2, at the measured detection:
+
+| branches | 1 locus | 3 loci | 5 loci | 10 loci |
+|---|---|---|---|---|
+| 41, as registered | 0.27 | 0.56 | 0.74 | 0.92 |
+| 80, 181 strains prorated (an **estimate**) | 0.45 | 0.83 | 0.95 | 1.00 |
+| 95, whole published study | 0.50 | 0.88 | 0.97 | 1.00 |
+
+**At three or more array loci the existing public data would reach the registered
+target at the registered minimum ratio.** The recorded conclusion that a decisive
+test needs 208 new field isolates, or 20–58 ascospore progeny, rests on the
+panel being 48.
+
+**The registered figures are not changed.** Two reasons. The run table has not
+been read, so the 181 is a publication's prose and not a count. And §3 requires
+clone structure to be **rebuilt independently** rather than inherited, so a
+lineage count read out of a paper could not replace the registered one even if
+the strain count were confirmed. Gate 0 step 1 plus the clone rebuild settles
+both. The prorated 80 is explicitly an estimate and is labelled as such wherever
+it appears.
+
+## R2.5 Residual heterokaryosis — added to the recorded assumptions
+
+Rule R2 calls a change only where under 10% of informative reads still support
+the parental order. The registration never recorded whether the panel's isolates
+were single-hyphal-tip purified, and it turns out to matter a great deal.
+
+Measured ([`log/detection_c092_gate0.txt`](log/detection_c092_gate0.txt) RESULT 4),
+detection against the parental fraction *f*: at *f* = 0.05, 0.71 at 20×; at
+*f* = 0.10, 0.51; at *f* = 0.20, 0.25 at 20× and **0.06 at 100×**. The decline is
+not gentle, and **deeper sequencing makes it worse**, because more depth makes the
+parental fraction easier to see. That is R2 working as designed, but it means
+purification is load-bearing rather than hygiene: an unpurified isolate
+contributes exposure to the denominator while being unable to yield a call —
+again the direction that favours the conjecture.
+
+Added to `parameters.json` as `residual_heterokaryosis_fraction`, carried as the
+span [0, 0.05, 0.10, 0.20] rather than a point, and **measured per isolate** at
+Gate 0 step 3 rather than assumed.
+
+## R2.6 How an array is called — the phase requirement, and why
+
+Locus discovery needs a rule for calling a tandem repeat a one-codon-exon array.
+The obvious rule — count the units carrying a GT…AG pair in the right geometry —
+was written first and then **measured on random sequence, where it failed**:
+
+| unit length | random unit carries the signature at some rotation | random 12-unit repeat clears the in-phase call |
+|---|---|---|
+| 45 nt | 0.597 | 0.0000 |
+| 49 nt | 0.629 | 0.0003 |
+| 130 nt | 0.925 | 0.0005 |
+
+A random 49 nt sequence carries the signature 63% of the time, so the obvious
+rule would have called roughly a third of random tandem repeats an array. The
+test has to be rotation-invariant — a repeat finder reports a boundary wherever
+its seed landed and cannot know the unit begins at the exon — and rotation
+invariance is what destroys its specificity.
+
+**Registered rule: the units must agree on the phase**, within 2 nt. A real array
+is in phase by construction; chance hits fall at random rotations. That drops the
+false-call rate by a factor of about two thousand, to 0.0003 per repeat. At least
+60% of a repeat's conforming units must support one phase; 0.40 to 0.60 is
+reported **indeterminate** rather than forced, as R1.2 does for borderline loci in
+the translation gate. The discovery report prints the measured false-call rate
+beside the array count, so calls indistinguishable from chance are visible.
+
+Two smaller decisions, both recorded in `parameters.json` → `array_discovery`: an
+exon of up to 6 nt counts as one codon's worth, and units not meeting the purity
+floor against the consensus are dropped before counting, because a repeat finder
+extends a call into the flank and the resulting chimeric edge unit would
+otherwise inflate the distinct-unit count toward the ≥ 5 criterion.
+
+## R2.7 What the headline becomes
+
+§R1.4 and `PROGRESS.md` record that the panel's power is "below the registered
+80% threshold against *any* alternative whatever". **That no longer holds as
+written.** At the measured detection the ceiling is **0.8410 at 20× and 0.8486 at
+the implied mean depth**, against 0.7830 at the guessed 0.80 — it clears the
+threshold.
+
+What does not change is the conclusion. At one array locus the smallest ratio
+reaching the target is still above 200×, which is not a biological claim anyone
+would defend. The reason shifts from *capped below the threshold* to *needs an
+absurd effect size*. Both say the panel at one locus cannot deliver a verdict;
+the second is the accurate one, and the correction is recorded in that direction
+rather than as a rescue.
+
+The live question is no longer the ceiling but R2.4: whether the panel is 48 or
+181, and how many array loci the genome carries. Those two multiply.
+
+## R2.8 Summary of what Gate 0 changed
+
+| Item | Was | Now | Status |
+|---|---|---|---|
+| Read length | unverified | **2 × 150 bp, G0.1 passes** | measured from the deposit publication |
+| Mean depth | unknown | ~31×, a **ceiling** on spanning depth | derived; step 3 measures the real figure |
+| Detection, geometric | guessed 0.80 | **0.97 at 20×** | computed, checked two ways |
+| Detection, mapping term | not separated | **still unmeasured, and it is the whole shortfall** | open, Gate 0 step 5 |
+| Power ceiling, 1 locus | 0.78, below target | **0.84, above target** | the recorded headline corrected |
+| Panel size | 48 isolates, 7 lineages | publication says **181 strains**, 120 lineages in its 215 | **contradicted, not changed** — step 1 settles it |
+| Control unit length | band 45–130 nt | above **74 nt is unreadable at any depth** | gap found; remedy **proposed, not adopted** |
+| Residual heterokaryosis | not recorded | span [0, 0.05, 0.10, 0.20], measured per isolate | added |
+| Array calling rule | not specified | **phase agreement within 2 nt**, ≥ 0.60 of units | registered, with its measured false-call rate |
+| Array locus count | scenario set [1, 3, 5, 10] | still a scenario | open, Gate 0 step 2 |
+| `array_loci_the_changes_fell_on` | null | still null | only the catalogue maintainers can answer it |

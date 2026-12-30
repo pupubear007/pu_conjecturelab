@@ -1,0 +1,158 @@
+Gate 0 step 5, geometric part -- detection probability from the
+measured read length and depth of PRJNA1120954
+==============================================================================
+
+Replaces, in part, parameters.json -> change_calling.detection_probability,
+whose value of 0.80 is marked a guess. What is computed here is the
+GEOMETRIC ceiling on detection: whether reads can anchor an exon-order
+change at all. Mis-assignment between near-identical units and
+mis-mapping from paralogous copies are NOT modelled and can only lower
+it, so every figure below is an upper bound.
+
+Measured inputs
+  read length            150 bp, paired end (NovaSeq 6000, 2 x 150 cycles)
+  yield per sample       1.2 Gb
+  assembly size          38.3 Mb (estimate, replaced at Gate 0 step 2)
+  implied mean depth     31.3x  -- a CEILING on per-locus spanning depth
+  calling rule           >= 3 supporting read pairs, < 10% parental
+
+------------------------------------------------------------------------------
+CHECK -- exact calculation against read-placement simulation
+------------------------------------------------------------------------------
+   depth   unit      f      exact  simulated      diff
+       5     49   0.00     0.2605     0.2626    0.0022
+      10     49   0.00     0.6853     0.6864    0.0011
+      31     49   0.00     0.9987     0.9987    0.0000
+      20     60   0.00     0.7808     0.7800    0.0007
+       8     70   0.00     0.0218     0.0216    0.0002
+      31     49   0.05     0.7655     0.7654    0.0001
+      20     49   0.08     0.5832     0.5825    0.0007
+
+  largest disagreement 0.0022, tolerance 0.0050
+  degenerate cases, monotonicity in depth and in heterokaryosis: see below
+  all checks pass
+
+------------------------------------------------------------------------------
+RESULT 1 -- the array arm, at the median unit length of 49 nt
+------------------------------------------------------------------------------
+Detection against per-locus SPANNING depth. Gate 0 step 3 measures that
+depth; the mean depth implied by the yield, 31x, is its ceiling.
+
+     depth     anchor = whole unit  anchor = 50 nt (as registered)
+        5x                  0.2605                  0.2428
+       10x                  0.6853                  0.6603
+       15x                  0.8984                  0.8835
+       20x                  0.9718                  0.9656
+       25x                  0.9929                  0.9907
+       31x                  0.9987                  0.9982
+       50x                  1.0000                  1.0000
+      100x                  1.0000                  1.0000
+
+  At the implied mean depth:        0.9989
+  At the Gate 0 minimum of 20x:     0.9718
+
+  READ THIS CAREFULLY. The guessed 0.80 was recorded as 'deliberately
+  optimistic', making every power figure an upper bound. On geometry the
+  guess is the opposite: PESSIMISTIC. At 2 x 150 bp and 20x or better,
+  geometry loses essentially no calls at a 49 nt unit. The whole of the
+  0.20 shortfall the guess budgets must therefore come from mapping and
+  calling -- mis-assignment between units that are only 70% identical,
+  and mis-mapping between paralogous array copies. Arithmetic cannot
+  settle that. Gate 0 step 5 on the cluster is not replaceable here, and
+  this result says precisely which part of it remains.
+
+------------------------------------------------------------------------------
+RESULT 2 -- unit length, and an asymmetry the design does not control
+------------------------------------------------------------------------------
+hypothesis.md R1.5 criterion 1 matches control repeats to the arrays by
+requiring both to lie in the 45-130 nt band. It matches the BAND, not the
+VALUE. At a 150 bp read, that band is not uniform:
+
+   unit (nt)     depth 20x     depth 31x    depth 100x
+          45        0.9876        0.9997        1.0000
+          49        0.9718        0.9989        1.0000
+          55        0.9095        0.9912        1.0000
+          60        0.7808        0.9562        1.0000
+          65        0.5305        0.8132        0.9999
+          70        0.1828        0.4033        0.9770
+          74        0.0079        0.0258        0.3233
+          75        0.0004        0.0013        0.0302
+          80        0.0000        0.0000        0.0000
+         100        0.0000        0.0000        0.0000
+         130        0.0000        0.0000        0.0000
+
+  A read must hold two complete adjacent units to say which two units
+  are adjacent, so the longest readable unit at 150 bp is 74 nt.
+  Above that, detection is ZERO at any depth whatever.
+
+  THIS IS A GAP IN THE REGISTERED DESIGN, and it runs in the same
+  direction as the one R1.5 criterion 4 was added to close. Array units
+  sit at a median of 49 nt and are read well. Control repeats are allowed
+  anywhere in 45-130 nt, and any control above 74 nt cannot be read at all.
+  An unreadable control yields no called changes, which DEPRESSES THE
+  CONTROL RATE and INFLATES THE ARRAY-TO-CONTROL RATIO -- exactly the
+  direction that favours the conjecture. Criterion 4 closed this hole for
+  distinguishability; unit length reopens it.
+
+  Remedy, for the registration to accept or reject before any data:
+  match control unit length to the array's within a factor, as unit
+  COUNT already is (R1.5 criterion 2), rather than inside a shared band.
+  A factor of 1.5 on a 49 nt array unit gives 32-73 nt, every value of
+  which is readable at 150 bp. The alternative is to keep the band and
+  weight each locus by its own simulated detection, which is heavier work
+  and leaves the thin end of the band contributing almost no exposure.
+
+------------------------------------------------------------------------------
+RESULT 3 -- read length, if other datasets are ever added
+------------------------------------------------------------------------------
+   read length      unit 49 nt     unit 130 nt  longest readable
+           75bp          0.0000          0.0000             37 nt
+          100bp          0.0696          0.0000             49 nt
+          125bp          0.9708          0.0000             62 nt
+          150bp          0.9989          0.0000             74 nt
+          200bp          1.0000          0.0000             99 nt
+          250bp          1.0000          0.0000            124 nt
+          300bp          1.0000          0.8004            149 nt
+
+  At 150 bp the array arm is comfortable and the top of the control band
+  is unreachable. No short read length in use reaches a 130 nt unit with
+  two complete units in one read; that needs 261 bp.
+
+------------------------------------------------------------------------------
+RESULT 4 -- residual heterokaryosis, the one place R2 bites
+------------------------------------------------------------------------------
+Rule R2 calls a change only where under 10% of informative reads still
+carry the parental order. A culture that is not clonally pure fails it.
+
+     parental fraction f     depth 20x     depth 31x    depth 100x
+                   0.00         0.9718        0.9989        1.0000
+                   0.05         0.7117        0.7674        0.8942
+                   0.10         0.5084        0.5277        0.5190
+                   0.20         0.2454        0.2043        0.0609
+
+  The pattern is not a gentle decline. Once f passes the 10% threshold the
+  call fails almost regardless of depth, and DEEPER SEQUENCING MAKES IT
+  WORSE, because more depth makes the parental fraction easier to see.
+  That is the rule working as designed, but it means single-hyphal-tip
+  purification is load-bearing, not hygiene. Any isolate not purified
+  that way contributes exposure to the denominator while being unable to
+  yield a call -- which, once again, is the direction that favours the
+  conjecture. Worth recording per isolate at Gate 0.
+
+==============================================================================
+WHAT TO PUT IN parameters.json
+==============================================================================
+  detection_probability, geometric ceiling, array arm, 49 nt unit:
+    at the implied mean depth of 31x      0.9989
+    at the Gate 0 minimum depth of 20x    0.9718
+  This is a CEILING, not the value to use in a final power figure. The
+  value to use is this times the mapping and calling term, and that term
+  is what Gate 0 step 5 on the cluster measures. Until it does, a power
+  figure computed at detection = 1.00 is an upper bound for the same
+  reason one computed at 0.80 was claimed to be -- but a tighter one, and
+  honest about which term is missing.
+
+  Unit-length ceiling at 150 bp: 74 nt. Control loci above it contribute
+  exposure and no possible call. Registered remedy is proposed in RESULT 2
+  and is not adopted unilaterally.
+
