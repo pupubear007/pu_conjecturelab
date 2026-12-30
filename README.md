@@ -31,11 +31,22 @@ Each is tested against its own stated limitation first, not last.
 
 ## Read next
 
-- **[PROPOSAL.md](PROPOSAL.md)** — the research proposal for the Tier 1 target:
-  three aims on whether one-codon-exon arrays generate self/nonself diversity in
-  *Sclerotinia sclerotiorum*.
+- **[conjectures/c092_het_one_codon_exons/MANUSCRIPT.md](conjectures/c092_het_one_codon_exons/MANUSCRIPT.md)**
+  — **pre-data manuscript draft** for the Tier 1 target. Methods at protocol
+  level, statistics written out as equations, Results and Discussion as explicit
+  placeholders carrying no findings, and an aims/timeline/resources section.
 - **[conjectures/c092_het_one_codon_exons/hypothesis.md](conjectures/c092_het_one_codon_exons/hypothesis.md)**
-  — the pre-registration for Aim 1, committed before any data were examined.
+  — the pre-registration, committed before any data were examined, plus a dated
+  Revision 1 that does not overwrite it.
+- **[conjectures/c092_het_one_codon_exons/parameters.json](conjectures/c092_het_one_codon_exons/parameters.json)**
+  — every fixed number with its value, its reason or an admission that it is a
+  guess, its range of validity and its check. The single source of truth.
+- **[conjectures/c092_het_one_codon_exons/design_notes.md](conjectures/c092_het_one_codon_exons/design_notes.md)**
+  — why control repeats are matched on unit length, unit count and purity; what
+  short reads can and cannot settle; the ascospore internal control.
+- **[PROPOSAL.md](PROPOSAL.md)** — the research proposal: three aims on whether
+  one-codon-exon arrays generate self/nonself diversity in *Sclerotinia
+  sclerotiorum*. Carries a dated note on what the power analysis changed.
 - **[PLAN.md](PLAN.md)** — scope, rules of engagement, selection criteria, the
   other targets.
 - **[PROGRESS.md](PROGRESS.md)** — running record of what has been done.

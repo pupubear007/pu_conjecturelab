@@ -1,0 +1,240 @@
+Stage 1 power analysis -- Conjecture 92, Aim 1
+pu_conjecturelab | pre-registration: ../hypothesis.md Revision 1
+Exposure unit: locus-branch. Statistical unit: locus x isolate-branch.
+==============================================================================
+
+Calibration, from the conjecture's own reported evidence:
+  array changes reported ............ 2
+  isolates .......................... 48
+  clonal lineages ................... 7
+  independent branches .............. 41  (isolates - lineages)
+  array loci the changes fell on .... NOT STATED in the catalogue entry
+
+  Per-locus-branch array rate, if the changes fell on 1 locus:
+    rho_A = 2 / 41 = 0.0488
+
+------------------------------------------------------------------------------
+CHECK 1 -- type I error of the exact conditional test (must be <= 0.05)
+------------------------------------------------------------------------------
+  array loci     control loci   branches     realised a  
+  1              15             41           0.0287      
+  1              30             41           0.0303      
+  1              60             41           0.0303      
+  5              15             41           0.0354      
+  5              30             41           0.0367      
+  5              60             41           0.0377      
+
+  A discrete test is conservative, so a realised rate below 0.05 is
+  correct behaviour and not an error.  Any value above 0.05 would
+  invalidate the whole analysis.
+
+------------------------------------------------------------------------------
+CHECK 2 -- exact power against Monte Carlo (200000 replicates)
+------------------------------------------------------------------------------
+  RR         exact        simulated    difference  
+  2.0        0.1532       0.1530       0.0003      
+  3.0        0.2743       0.2750       0.0007      
+  6.0        0.4472       0.4462       0.0010      
+  10.0       0.5719       0.5724       0.0004      
+
+  Agreement to ~0.005 confirms the exact summation; the exact figure
+  is the one reported from here on.
+
+==============================================================================
+RESULT 1 -- PRJNA1120954 as it stands (48 isolates, 7 clones, 41 branches)
+==============================================================================
+
+Power at RR = 3, by array loci genotyped and detection probability.
+Control arm fixed at 30 loci per class.
+
+  The two columns differ in one assumption only: whether the two
+  reported changes fell on ONE array locus or on ALL the array loci
+  genotyped.  Read both before drawing any conclusion.
+
+  loci     detect     | changes fell on 1 locus    | changes fell on all loci  
+                      | E[array]     power         | E[array]     power        
+------------------------------------------------------------------------------
+  1        1.00       | 2.00         0.2743        | 2.00         0.2743       
+  1        0.80       | 1.60         0.2198        | 1.60         0.2198       
+  1        0.50       | 1.00         0.1645        | 1.00         0.1645       
+  3        1.00       | 6.00         0.5689        | 2.00         0.2399       
+  3        0.80       | 4.80         0.4828        | 1.60         0.2021       
+  3        0.50       | 3.00         0.3301        | 1.00         0.1419       
+  5        1.00       | 10.00        0.7538        | 2.00         0.2158       
+  5        0.80       | 8.00         0.6626        | 1.60         0.1699       
+  5        0.50       | 5.00         0.4673        | 1.00         0.0964       
+  10       1.00       | 20.00        0.9298        | 2.00         0.1360       
+  10       0.80       | 16.00        0.8670        | 1.60         0.0943       
+  10       0.50       | 10.00        0.6820        | 1.00         0.0403       
+
+Detectable rate ratio at 80% power on this panel:
+
+  loci     detect     | changes on 1 locus     | changes on all loci   
+------------------------------------------------------------------------------
+  1        1.00       | > 200x                 | > 200x                
+  1        0.80       | ceiling 0.78           | ceiling 0.78          
+  3        1.00       | 5.6x                   | ceiling 0.59          
+  3        0.80       | 8.0x                   | ceiling 0.48          
+  5        1.00       | 3.3x                   | ceiling 0.59          
+  5        0.80       | 4.2x                   | ceiling 0.47          
+  10       1.00       | 2.3x                   | ceiling 0.32          
+  10       0.80       | 2.6x                   | ceiling 0.22          
+
+==============================================================================
+RESULT 1b -- the POWER CEILING: the best this panel could ever do
+==============================================================================
+
+The figures above assume a rate ratio of 3.  Suppose instead the
+conjecture is not merely right but dramatically right, and arrays
+change a thousand times faster than matched repeats.  How much power
+would the panel have then?
+
+The answer is bounded, and not by the effect size.  With an expected
+array count of 2, the panel observes 0 or 1 array changes about 40%
+of the time, and a single event cannot reject at a one-sided 0.05
+once the control arm is large.  No effect size repairs a missing
+observation.  This ceiling is the honest summary of the panel.
+
+  array loci detect       E[array]       ceiling power   
+------------------------------------------------------------------------------
+  1          1.00         2.00           0.8489          
+  1          0.80         1.60           0.7830          
+  3          1.00         6.00           0.9826          
+  3          0.80         4.80           0.9523          
+  5          1.00         10.00          0.9994          
+  5          0.80         8.00           0.9965          
+  10         1.00         20.00          1.0000          
+  10         0.80         16.00          1.0000          
+
+  A ceiling below 0.80 means the design cannot reach the registered
+  power threshold against ANY alternative, which is why the detectable
+  ratio above reads 'not reachable' rather than simply 'large'.
+
+==============================================================================
+RESULT 2 -- what enlarging the control arm buys
+==============================================================================
+
+Control loci are found by scanning a reference genome that is already
+sequenced.  They are the cheap arm.  This is how far that goes.
+
+  Power at RR = 3, 1 array locus, 41 branches, detection 1.0
+
+  control loci per class E[control]   power       
+------------------------------------------------------------------------------
+  15                     10.0         0.2554      
+  30                     20.0         0.2743      
+  60                     40.0         0.3018      
+  120                    80.0         0.3169      
+  300                    200.0        0.3231      
+
+  The curve saturates: past about 60 loci per class the control rate
+  is already estimated far more precisely than the array rate, and the
+  array arm's two expected events become the whole limitation.
+  Enlarging the control arm cannot rescue this design.
+
+==============================================================================
+RESULT 3 -- material required for 80% power at RR = 3
+==============================================================================
+
+Branches needed (one branch = one clonal isolate past its lineage founder),
+control arm at 30 loci per class:
+
+  loci     detect     | branches needed      | isolates, 7 clones  
+------------------------------------------------------------------------------
+  1        1.00       | 201                  | 208                 
+  1        0.80       | 251                  | 258                 
+  3        1.00       | 72                   | 79                  
+  3        0.80       | 90                   | 97                  
+  5        1.00       | 47                   | 54                  
+  5        0.80       | 58                   | 65                  
+  10       1.00       | 28                   | 35                  
+  10       0.80       | 35                   | 42                  
+
+Locus-branch exposure is a product, so the same power is reached by
+multiplying loci or branches.  That is the practical consequence of
+making the statistical unit locus x isolate rather than isolate:
+one more array locus found by a genome scan is worth as much as a
+whole further set of clonal isolates, and costs nothing to sequence.
+
+==============================================================================
+RESULT 4 -- single-sclerotium ascospore progeny as the internal control
+==============================================================================
+
+Ascospore progeny from one sclerotium share a generation count, so
+arrays and control repeats in those progeny have passed through the
+same number of generations.  Each progeny isolate is one branch.
+
+Two rates are at work and they are not the same quantity:
+  - the clonal-panel rate is mitotic;
+  - the ascospore rate adds one meiosis.
+At human minisatellites the germline rate exceeds the somatic rate by
+orders of magnitude, so the ascospore panel should yield more events
+per branch.  The RATIO stays interpretable because both arms pass
+through the same meiosis -- which is the whole reason this design is
+worth running.  The multiplier below is a GUESS and is reported as a
+span, not a point.
+
+  meiotic multiplier     progeny for    progeny for    progeny for   
+  (guess)                1 array locus  3 array loci   5 array loci  
+------------------------------------------------------------------------------
+  1x                     251            90             58            
+  3x                     84             30             20            
+  10x                    26             9              6             
+  30x                    9              3              2             
+
+  Single-ascospore isolation of 50-200 progeny is ordinary bench work
+  in this species, so the lower-right of that table is reachable,
+  whereas the equivalent number of field-collected clonal isolates is
+  not.  The meiotic multiplier must be measured, not assumed: it is
+  estimated from the control loci in the same progeny, which is
+  another reason the control arm is carried through this design.
+
+==============================================================================
+SENSITIVITY -- if the catalogue's count of two changes is wrong
+==============================================================================
+
+  changes assumed      E[array]       detectable ratio    
+------------------------------------------------------------------------------
+  1                    1.00           not reachable       
+  2                    2.00           not reachable       
+  4                    4.00           10.2x               
+  8                    8.00           3.5x                
+
+==============================================================================
+CONCLUSION, for the decision rule in hypothesis.md section 7
+==============================================================================
+
+1. On PRJNA1120954 alone, with one array locus, 30 matched control loci
+   per class and PERFECT detection, power at RR = 3 is 0.27.
+   The design expects 2.0 array events. Two events cannot carry a
+   rate ratio, and no control arm of any size repairs that.
+
+2. Detectable rate ratio at 80% power on that panel: NONE at perfect
+   detection, NONE at the guessed detection of 0.80.
+   The reason is a ceiling, not a large threshold: even against a
+   1000-fold effect this panel reaches only 0.85 power, because it
+   sees fewer than two array changes too often for any test to fire.
+   *** These are the numbers that go into the decision rule. ***
+
+   Where the genome carries several array loci AND the two reported
+   changes fell on only one of them, the picture changes: 5 array loci
+   bring the detectable ratio to 3.3x at perfect detection, which is at
+   the registered 3x floor. The catalogue entry does not say which
+   case holds, so both are carried forward.
+
+3. Stage 2 of hypothesis.md section 7 is therefore NOT entered on this
+   dataset: power at 3x is far below 80%.  The registered outcome is an
+   upper bound on the rate ratio plus the material a decisive test needs.
+   That was pre-registered as a complete result, and it is the result.
+
+4. The single most useful thing the catalogue entry could add is HOW MANY
+   ARRAY LOCI the two changes were observed across.  If both fell on one
+   locus and the genome carries several, genotyping the rest multiplies
+   exposure for the cost of a genome scan.  If the two changes already
+   span every array locus in the genome, that route is closed and only
+   more isolates or the ascospore design will serve.  The entry does not
+   say, and the difference decides the whole experiment.
+
+5. Every power figure above is an UPPER BOUND until Gate 0 replaces the
+   guessed detection probability with the per-locus simulated value.
+==============================================================================

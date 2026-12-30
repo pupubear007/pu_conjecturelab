@@ -4,7 +4,7 @@ Independent, reproducible tests of candidate discoveries from Anthropic's
 **Claude Conjectures** catalogue (<https://conjectures.claude.com>).
 
 Maintainer: Hsuan-Fu Wang (王宣富) · Plant Pathology, University of Minnesota
-Plan version: 1.0 · 2026-12-30
+Plan version: 1.1 · 2026-12-30
 
 ---
 
@@ -106,23 +106,41 @@ ankyrin repeat in the same clone — does not settle it.
 
 **Work plan.**
 
-- **92-A (computational, first).** Genotype the HET-upstream arrays across my
+*Order revised 2026-12-30 (see `conjectures/c092_het_one_codon_exons/hypothesis.md`
+Revision 1): **92-C runs first.** It uses RNA sequencing already on the cluster,
+needs no download, and decides whether the conjecture's protein-level claim has
+an object in this organism before any effort goes into the rate test. The gate
+is asymmetric — only a negative with sufficient transcript depth counts as
+evidence against, because the conjecture itself reports a median of just 10% of
+short reads fully spliced in frame.*
+
+- **92-A (computational).** Genotype the HET-upstream arrays across my
   own *S. sclerotiorum* WGS isolates and the public clonal panels. Report
   per-isolate exon counts with read-level support, not assembly consensus
   alone, because a tandem array is exactly where an assembler collapses
-  repeats.
+  repeats. Note, established in Revision 1: **short reads cannot give an exon
+  count at all** (an array of 8–27 units spans 390–1,320 nt, which no read or
+  standard fragment spans), so this step reads exon *adjacency*, and every
+  length statement from short reads is a lower bound.
 - **92-B (the rate control the conjecture lacks).** Within the same isolates,
   measure the change rate of the one-codon-exon arrays against a matched set
-  of intron-free tandem repeats of comparable unit count and guanine-cytosine
-  content, in the same genomes. This is the comparison that distinguishes a
+  of tandem repeats in the same genomes, matched on **unit length, unit count
+  and purity** — the three published predictors of repeat variability — and on
+  the number of distinct unit sequences. *Revised in Revision 1: guanine-cytosine
+  content is recorded rather than matched, because it is not a predictor of
+  repeat variability and matching on it shrinks the control set and costs power.* This is the comparison that distinguishes a
   dedicated mechanism from generic repeat slippage, and one organism with a
   real clonal panel is enough to make it. *Prediction if the conjecture is
   right:* arrays change measurably faster. *If they change at the same rate,
   the diversification claim fails* — and that is a publishable result.
-- **92-C (translation).** Test whether the spliced array is in frame with the
-  HET domain in my own infection-stage RNA-seq, using long contigs rather
-  than short reads where possible, since the conjecture reports only a median
-  10% of short reads per gene fully spliced in frame.
+- **92-C (translation) — RUNS FIRST.** Test whether the spliced array is in
+  frame with the HET domain in my own infection-stage RNA-seq, using long
+  contigs rather than short reads where possible, since the conjecture reports
+  only a median 10% of short reads per gene fully spliced in frame. Thresholds
+  fixed in Revision 1 §R1.2: a locus counts as supported at ≥ 10 in-frame
+  junctions, and depth suffices to have *seen* in-frame splicing at ≥ 100
+  array-overlapping reads — below that, absence of evidence is not evidence of
+  absence and the locus is reported as indeterminate.
 - **92-D (structure).** AlphaFold 3 predictions of the HET protein with
   arrays of differing exon count, asking whether added or removed single
   amino acids sit on a surface that could plausibly take part in recognition,
@@ -135,7 +153,12 @@ ankyrin repeat in the same clone — does not settle it.
   cause, and it is the step most groups cannot take.
 
 **Definition of done.** A verdict on 92-B regardless of direction, with the
-array genotypes and the matched-repeat control released as data.
+array genotypes and the matched-repeat control released as data. *Revision 1
+qualifies this: the power calculation shows that PRJNA1120954 alone cannot
+support a verdict — its power ceiling is 0.78–0.85 against any alternative
+whatever — so the registered deliverable on that panel is an upper bound on the
+rate ratio plus the material a decisive test needs. A verdict requires either
+more array loci or a single-sclerotium ascospore family of 50–200 progeny.*
 
 ### Tier 2 — Conjecture 157
 
@@ -236,22 +259,36 @@ Carried over from my other repositories so that scripts here behave the same:
 - SLURM array jobs run at most **8 concurrent tasks**.
 - Any workflow that must be synced from laptop to MSI states the `rsync`
   command **first**, before the commands that depend on it.
-- Every fixed number in a script is documented per rule 2 of section 2.
+- Every fixed number in a script is documented per rule 2 of section 2, with the
+  authoritative copy kept in one file per conjecture
+  (`conjectures/<id>/parameters.json`) rather than scattered through the code,
+  following the `budgets.json` pattern used in `pu_ue5quality`. Where a script
+  and that file disagree, the file is correct and the script is stale.
 - Terms and acronyms are spelled out on first use.
 
 ## 8. Milestones
 
+*Order revised 2026-12-30. The translation gate and the power calculation moved
+ahead of the rate test; see `PROGRESS.md` for the current milestone table, which
+is authoritative.*
+
 | Stage | Output |
 |---|---|
 | M0 | This plan, repository skeleton, conventions — *done at v1.0* |
-| M1 | `c092/hypothesis.md` pre-registered and committed |
-| M2 | 92-A array genotypes across own and public *Sclerotinia* isolates |
-| M3 | 92-B matched-repeat rate control → **first verdict** |
-| M4 | 157-A reproduction report from PRJNA612972 |
-| M5 | 157-C *Sclerotinia*/*Botrytis* deaminase survey |
+| M1 | `c092/hypothesis.md` pre-registered and committed — *done* |
+| M1c | Power calculation, revised control definition, manuscript draft — *done* |
+| M2 | Gate 0: read length, depth, array copy number, control locus count |
+| M3 | **92-C translation gate** — in-frame splicing to HET from own RNA sequencing |
+| M4 | 92-A array adjacency genotypes across own and public *Sclerotinia* isolates |
+| M5 | 92-B matched-repeat rate control → **bound or verdict** |
 | M6 | 92-D structural predictions; decide whether 92-E bench work is justified |
+| M7 | 157-A reproduction report from PRJNA612972 |
+| M8 | 157-C *Sclerotinia*/*Botrytis* deaminase survey |
 
-M3 is the first real deliverable. Everything before it is setup.
+M3 is the cheapest gate and runs first. M5 is the first result on the
+conjecture's central claim, and on the power analysis it will be a bound rather
+than a verdict unless the array-locus count or an ascospore family enlarges the
+exposure.
 
 ## 9. Reporting
 

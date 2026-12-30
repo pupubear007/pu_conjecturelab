@@ -10,6 +10,36 @@ Pre-registration for Aim 1: [`conjectures/c092_het_one_codon_exons/hypothesis.md
 
 ---
 
+> **Note added 2026-12-30, after the Stage 1 power analysis. The text below is
+> unchanged; read it with these four corrections.**
+>
+> 1. **Order of work.** Aim 2's in-frame splicing test now runs **before** Aim 1,
+>    as the cheapest gate on whether the conjecture's protein-level claim has an
+>    object in this organism. The gate is asymmetric: only a negative with
+>    sufficient transcript depth is evidence against.
+>    ([`hypothesis.md`](conjectures/c092_het_one_codon_exons/hypothesis.md) R1.1.)
+> 2. **What Aim 1 can deliver.** The power calculation is done
+>    ([`log/power_c092_aim1.txt`](conjectures/c092_het_one_codon_exons/log/power_c092_aim1.txt)).
+>    On PRJNA1120954 alone the power ceiling is 0.78–0.85 **against any
+>    alternative whatever**, so "Stage 2 runs the test only if power at 3×
+>    reaches 80%" resolves to **not entered**: the deliverable on that panel is an
+>    upper bound plus the material a decisive test needs. A verdict requires more
+>    array loci, or a single-sclerotium ascospore family of 20–58 progeny — which
+>    is now the recommended route, against 208 field isolates otherwise.
+> 3. **Control matching.** Matched on unit length, unit count (within a factor of
+>    1.5) and purity — the three published predictors — plus **≥ 5 distinct unit
+>    sequences**. Guanine-cytosine content is **recorded, not matched**. Thirty
+>    loci **per class**, not thirty in total. (R1.5.)
+> 4. **Array length from short reads.** Not obtainable at any depth; the method
+>    reads exon *adjacency*, and every length statement from short reads is a
+>    lower bound. (R1.6.)
+>
+> Aim numbering here is the original. The mapping to the manuscript's numbering
+> and to the 92-A–92-E labels is in
+> [`MANUSCRIPT.md`](conjectures/c092_het_one_codon_exons/MANUSCRIPT.md) §2.
+
+---
+
 ## Abstract
 
 Filamentous fungi decide whether to fuse with a neighbour, and so whether to

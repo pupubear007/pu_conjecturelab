@@ -1,0 +1,268 @@
+{
+  "_about": {
+    "purpose": "Single source of truth for every fixed number used anywhere in the conjecture 92 work. PLAN.md section 2 rule 2 requires each number to carry its value, the reason for that value or an admission that it is a guess, the range of conditions it is valid over, and the check that shows it behaves. Scripts read their constants from here, or duplicate them with a comment pointing here; where a script and this file disagree, this file is correct and the script is stale.",
+    "pattern_borrowed_from": "pu_ue5quality/budgets/budgets.json, which keeps every performance number in one place rather than scattered through the code",
+    "registered": "2026-12-30",
+    "pre_registration": "hypothesis.md, Revision 1",
+    "status": "No sequence data have been analysed. Every number below is either taken from the published conjecture entry, taken from published literature, reasoned from the design, or marked as a guess."
+  },
+
+  "calibration_from_the_conjecture": {
+    "observed_array_changes": {
+      "value": 2,
+      "why": "Conjecture 92 reports that across seven clonal lineages of Sclerotinia sclerotiorum (48 isolates) the array changed twice: once losing one codon, once losing about eight. This is the only published count for this organism and is the calibration point for the entire power analysis.",
+      "range": "Everything in the power calculation scales linearly with this number.",
+      "check": "power_c092_aim1.py prints the detectable ratio at 1, 2, 4 and 8 assumed changes, so a miscount in the source entry cannot silently change the conclusion.",
+      "source": "https://conjectures.claude.com/c/92"
+    },
+    "observed_isolates": {
+      "value": 48,
+      "why": "The panel in which the two changes were seen, accession PRJNA1120954.",
+      "range": "As published.",
+      "check": "Confirmed against the accession at Gate 0 step 1."
+    },
+    "observed_clonal_lineages": {
+      "value": 7,
+      "why": "Stated in the conjecture entry; clone structure there was established from 481 single-nucleotide polymorphisms in short-read contigs.",
+      "range": "As published.",
+      "check": "Aim 1 rebuilds clone structure independently rather than inheriting it (hypothesis.md section 3). If the rebuilt structure gives a different lineage count, the power analysis is rerun with the new value."
+    },
+    "independent_branches": {
+      "value": 41,
+      "formula": "observed_isolates - observed_clonal_lineages",
+      "why": "The statistical exposure is the number of independent branches on which a change could arise and be seen, not the number of isolates. A change shared by every isolate of a lineage is one event, not n events. Using 48 would overstate exposure by 17 percent and overstate power.",
+      "range": "Valid for a star-like clonal genealogy, which is what a 48-isolate, 7-lineage panel implies. A deep ladder-like genealogy has the same branch count but a different number of generations per branch, and would need the genealogy itself.",
+      "check": "Reported beside the isolate count in every table so a reader can substitute their own figure."
+    },
+    "array_loci_the_changes_fell_on": {
+      "value": null,
+      "why": "NOT STATED in the catalogue entry. This omission turns out to decide the whole experiment: if both changes fell on one locus and the genome carries several, genotyping the rest multiplies exposure for the price of a genome scan; if the two changes already span every array locus in the genome, that route is closed.",
+      "range": "Carried as the explicit scenario set [1, 3, 5, 10] rather than assumed.",
+      "check": "Gate 0 step 2 settles how many array loci the S. sclerotiorum genome carries. The number the conjecture itself monitored can only be settled by asking the catalogue maintainers, and that question is on the reporting list."
+    }
+  },
+
+  "statistical_design": {
+    "exposure_unit": {
+      "value": "locus-branch",
+      "why": "One array locus observed along one independent clonal branch. The original hypothesis.md section 7 divided changes by the number of repeat units, which imposes a rate strictly proportional to unit count. The minisatellite literature contradicts that: at the human CEB1 minisatellite, instability rises steeply and non-linearly with array size, spanning three orders of magnitude between alleles. Dividing by units would import a false model into the denominator. Because control loci are matched ON unit count, the per-locus rate needs no unit correction.",
+      "range": "Valid where array and control unit counts are matched within the tolerance below. If that matching fails, the per-unit rate must be modelled explicitly.",
+      "check": "Results are reported per locus-branch and, secondarily, per unit-branch. A conclusion that differs between the two is reported as denominator-dependent rather than settled.",
+      "source": "Buard J, Bourdet A, Yardley J, Dubrova Y, Jeffreys AJ (1998) EMBO J 17:3495-3502",
+      "changed_in": "Revision 1; supersedes the per-unit denominator of the original section 7"
+    },
+    "statistical_unit": {
+      "value": "locus x isolate-branch",
+      "why": "The conjecture saw 2 events in 48 isolates. Treating the isolate as the unit discards the fact that each isolate carries several candidate loci. Exposure is the product of loci and branches, so one further array locus found by a genome scan is worth as much as a whole further set of clonal isolates, and costs nothing to sequence.",
+      "range": "Requires loci to be genotyped independently, which the assembly-free adjacency method does.",
+      "check": "power_c092_aim1.py RESULT 3 prints loci and branches as interchangeable routes to the same power."
+    },
+    "alpha": {
+      "value": 0.05,
+      "why": "One-sided significance level, fixed in hypothesis.md section 7 before any data were seen. One-sided because the conjecture makes a directional prediction; a control arm faster than the arrays refutes it as a null result does, and is reported descriptively rather than tested.",
+      "range": "Conventional.",
+      "check": "The realised type I error of the exact conditional test is computed and printed. Measured at 0.0287 to 0.0377 across the design points, i.e. conservative as a discrete test should be, and never above 0.05."
+    },
+    "target_power": {
+      "value": 0.80,
+      "why": "The threshold hypothesis.md section 7 Stage 2 already conditions on.",
+      "range": "Conventional.",
+      "check": "The full power curve is printed, so a reader applying a different threshold can read their own answer off it."
+    },
+    "test": {
+      "value": "exact conditional binomial test for the ratio of two Poisson rates",
+      "why": "The counts are tiny. At two expected events every normal-approximation power formula is badly wrong. Conditioning on the total N removes the nuisance parameter: X | N follows Binomial(N, p) with p = RR x E_A / (RR x E_A + E_C), and under the null p0 = E_A / (E_A + E_C) with no unknowns.",
+      "range": "Valid at any count including zero.",
+      "check": "Exact summation agreed with 200,000 Monte Carlo replicates to within 0.001 at every ratio tested."
+    },
+    "minimum_rate_ratio_of_interest": {
+      "value": 3.0,
+      "why": "Fixed in hypothesis.md section 7. THE REASONING HAS CHANGED and the change is recorded in Revision 1: the original justification was that the unit-length mismatch in the conjecture's own control could itself produce a two- to threefold difference. Once control loci are matched on unit length that justification no longer applies. The 3x floor now rests on power alone, since nothing below about 3x is reachable with any realistic amount of material. That is a weaker and more honest basis and is stated as such.",
+      "range": "1 to 20.",
+      "check": "The detectable ratio is computed independently rather than assumed. With 5 array loci and perfect detection it lands at 3.3x, i.e. just at the floor, which is why the floor was not loosened."
+    },
+    "max_rate_ratio_searched": {
+      "value": 200.0,
+      "why": "Ten times the upper end of the ratio's stated range of use. A design needing more than this is reported as '> 200x' rather than searched further, because a rate ratio above 200 is not a biological claim anyone would defend and presenting it as a detectable effect would be misleading.",
+      "range": "Any value above the minimum ratio of interest.",
+      "check": "Where no ratio at or below the cap reaches target power, the script prints the power CEILING instead, so a design needing an absurd ratio is never printed identically to one that cannot reach the target at any ratio."
+    }
+  },
+
+  "control_loci": {
+    "unit_length_nt": {
+      "value": [45, 130],
+      "why": "The exon spacing the conjecture's own strict scan used, so the control is matched to the arrays on the variable that most strongly governs slippage. Unit length is one of the three features the SERV model uses to predict tandem repeat variability.",
+      "range": "As the conjecture's scan.",
+      "check": "The matching table reports the array and control unit-length distributions side by side; a two-sample test must not separate them.",
+      "source": "Legendre M, Pochet N, Pak T, Verstrepen KJ (2007) Genome Res 17:1787-1796"
+    },
+    "minimum_unit_count": {
+      "value": 8,
+      "why": "The conjecture's strict scan minimum. Unit count (array length) is the second of the three SERV features, and at CEB1 instability rises steadily with array size.",
+      "range": "8 to 30 units; the conjecture reports fully spliced arrays up to 27 exons, so the range covers the observed cases.",
+      "check": "Matching table as above.",
+      "source": "Legendre et al. 2007; Buard et al. 1998"
+    },
+    "unit_count_matching_tolerance": {
+      "value": 1.5,
+      "why": "Array and matched control unit counts must agree within a factor of 1.5. Needed because the per-locus denominator assumes the two arms carry comparable unit counts; at CEB1 instability spans three orders of magnitude across array sizes, so a loose tolerance here would reintroduce exactly the confound this design exists to remove.",
+      "range": "1.0 to 2.0. Tighter than 1.0 is impossible; looser than 2.0 admits the confound.",
+      "check": "If fewer than 30 control loci per class survive the tolerance, it is loosened in dated steps and the final value reported, rather than silently relaxed.",
+      "added_in": "Revision 1"
+    },
+    "inter_unit_identity_minimum": {
+      "value": 0.70,
+      "why": "The conjecture's own strict-scan threshold, over the 50 nt flanking each unit. Purity, meaning how similar the units are to one another, is the third SERV feature, and at CEB1 duplication events cluster within homogeneous segments.",
+      "range": "0.70 to 1.00.",
+      "check": "Matching table as above.",
+      "source": "Legendre et al. 2007; Buard et al. 1998"
+    },
+    "distinct_unit_sequences_minimum": {
+      "value": 5,
+      "why": "The conjecture's strict scan required at least five distinct exon sequences per array, and the assembly-free method depends on that: distinguishable units are what makes exon ORDER readable from reads. A control repeat with fewer distinct units is less distinguishable, so a real change in it is less likely to be called. THIS IS THE DANGEROUS ASYMMETRY: it would depress the control rate and inflate the array-to-control ratio in exactly the direction that favours the conjecture. Requiring the same minimum of controls removes it.",
+      "range": "5 or more.",
+      "check": "Per-locus detection probability is simulated separately for each arm; the two distributions must overlap. If control detection is systematically lower, the ratio is not reported.",
+      "added_in": "Revision 1, and this is the substantive correction of the control definition"
+    },
+    "guanine_cytosine_matching": {
+      "value": "recorded, not matched",
+      "why": "DEMOTED in Revision 1 from a matching criterion to a recorded covariate. The original section 5 required guanine-cytosine content within 5 percentage points. The published predictors of tandem repeat variability are unit length, unit count and purity, not base composition; spending a matching criterion on composition makes the eligible control set smaller for no gain, and a smaller control set directly costs power.",
+      "range": "Recorded for every locus and reported; used only to show that the two arms do not happen to differ grossly.",
+      "check": "If array and control composition differ by more than 10 percentage points on average, composition enters the model as a covariate and that is reported.",
+      "changed_in": "Revision 1"
+    },
+    "minimum_loci_per_class": {
+      "value": 30,
+      "why": "Per class, not 30 in total. The original section 5 asked for 30 or more control loci split across two classes, which read literally gives 15 per class, and since the classes are scored separately each test then carries only 15 loci of control exposure. Control loci are the cheap arm: they are found by scanning a reference genome that is already sequenced.",
+      "range": "10 to 200. Below 10 the control arm dominates the variance; above about 60 per class the power curve has saturated and further loci buy almost nothing.",
+      "check": "power_c092_aim1.py RESULT 2 prints power at 15, 30, 60, 120 and 300 control loci per class: 0.2554, 0.2743, 0.3018, 0.3169, 0.3231. The saturation is visible and is the proof that enlarging the control arm cannot rescue the design.",
+      "changed_in": "Revision 1, from 30 total to 30 per class"
+    },
+    "exclusion_zone_from_het_domain_kb": {
+      "value": 4,
+      "why": "Control repeats must not lie inside a HET-containing gene nor within 4 kb of a HET domain, so that a control is not a disguised array. Carried unchanged from the original section 5.",
+      "range": "As set.",
+      "check": "Distance to the nearest HET domain is recorded for every control locus."
+    }
+  },
+
+  "change_calling": {
+    "minimum_supporting_read_pairs": {
+      "value": 3,
+      "why": "One or two reads supporting a non-parental adjacency are within the range of polymerase and sequencing error at a repeat junction; three independent pairs make a chimeric-artifact origin unlikely. Carried unchanged from the original section 6.",
+      "range": "Valid where per-locus spanning depth is at least 20x.",
+      "check": "The same rule applied to simulated reads from the unchanged reference must not give a systematically different false-positive rate between the two arms."
+    },
+    "maximum_parental_support_fraction": {
+      "value": 0.10,
+      "why": "The conjecture counted a change only if few or no reads supported the parental order; 10 percent makes 'few' explicit and tolerates residual heterokaryosis in a culture. Carried unchanged from the original section 6.",
+      "range": "Valid where depth is at least 20x.",
+      "check": "Re-scored at 5 and 20 percent; a conclusion that flips is reported as threshold-dependent."
+    },
+    "minimum_read_length_nt": {
+      "value": 150,
+      "why": "A 150 bp read spans the median 49 nt unit with at least 50 bp anchoring on each side. Shorter reads cannot anchor two distinct exons unambiguously.",
+      "range": "Sufficient for ADJACENCY inference only. It is NOT sufficient to span a whole array: at 8 to 27 units of median 49 nt an array is 392 to 1323 nt, so no 150 bp read and no 300 bp fragment spans it, and the exon COUNT can never be read directly from short reads.",
+      "check": "Gate 0 step 1 against the accession.",
+      "source": "Halman A, Lonsdale A, Oshlack A (2024) Curr Protoc, doi:10.1002/cpz1.70010, on the underestimation of repeats longer than the fragment"
+    },
+    "minimum_spanning_depth": {
+      "value": 20,
+      "why": "At 20x the probability of missing a true non-parental order present in the culture, at the 3-read rule above, is below 1 percent under a binomial model. Below this a locus is excluded, not scored.",
+      "range": "Per locus, in at least 40 of 48 isolates.",
+      "check": "Gate 0 step 3."
+    },
+    "detection_probability": {
+      "value": 0.80,
+      "why": "*** THIS IS A GUESS. *** The real value comes from the per-locus read simulation and cannot be known before Gate 0 reports read length and spanning depth. 0.80 is a deliberately optimistic placeholder, so that every power figure computed with it is an upper bound: if detection is worse, power is worse.",
+      "range": "0 to 1. Results are printed at 1.00, 0.80 and 0.50 so the reader sees the span rather than one guessed point.",
+      "check": "Gate 0 replaces it. Until then every power figure in log/power_c092_aim1.txt is labelled an upper bound."
+    }
+  },
+
+  "ascospore_internal_control": {
+    "meiotic_rate_multiplier": {
+      "value": null,
+      "why": "*** GUESS, DELIBERATELY NOT FIXED. *** How much more often arrays change through one meiosis than through mitotic growth. At human minisatellites the germline rate exceeds the somatic rate by orders of magnitude, so the multiplier is expected to exceed 1, but no figure exists for a fungal one-codon-exon array.",
+      "range": "Reported as the span [1, 3, 10, 30] rather than a point.",
+      "check": "Measured, not assumed: estimated from the control loci in the same ascospore progeny, which is a further reason the control arm is carried through this design."
+    },
+    "progeny_required": {
+      "value": "20 to 251, depending on array loci and the multiplier",
+      "why": "Computed, not chosen: the same locus-branch arithmetic, with each progeny isolate as one branch. With 5 array loci and detection 0.80: 58 progeny at a multiplier of 1, 20 at 3, 6 at 10.",
+      "range": "Single-ascospore isolation of 50 to 200 progeny is ordinary bench work in this species, so this design is reachable where the equivalent number of field-collected clonal isolates is not.",
+      "check": "power_c092_aim1.py RESULT 4."
+    }
+  },
+
+  "required_material_for_a_decisive_test": {
+    "_note": "Computed output, recorded here so the figures are not re-derived by hand. Branches needed for 80 percent power at a rate ratio of 3, control arm 30 loci per class, assuming the two reported changes fell on ONE locus.",
+    "one_array_locus_perfect_detection": { "branches": 201, "isolates_at_7_lineages": 208 },
+    "one_array_locus_detection_080": { "branches": 251, "isolates_at_7_lineages": 258 },
+    "three_array_loci_perfect_detection": { "branches": 72, "isolates_at_7_lineages": 79 },
+    "five_array_loci_perfect_detection": { "branches": 47, "isolates_at_7_lineages": 54 },
+    "five_array_loci_detection_080": { "branches": 58, "isolates_at_7_lineages": 65 },
+    "ten_array_loci_perfect_detection": { "branches": 28, "isolates_at_7_lineages": 35 }
+  },
+
+  "headline_power_results": {
+    "_note": "From log/power_c092_aim1.txt, run 2026-12-30. These are the numbers that enter the decision rule in hypothesis.md Revision 1.",
+    "power_at_ratio_3_panel_as_published": 0.2743,
+    "power_at_ratio_3_panel_detection_080": 0.2198,
+    "power_ceiling_one_locus_perfect_detection": 0.8489,
+    "power_ceiling_one_locus_detection_080": 0.7830,
+    "detectable_ratio_one_locus_perfect_detection": "> 200x",
+    "detectable_ratio_one_locus_detection_080": "unreachable at any ratio; ceiling 0.78",
+    "detectable_ratio_five_loci_perfect_detection": 3.3,
+    "detectable_ratio_five_loci_detection_080": 4.2,
+    "verdict": "Stage 2 of hypothesis.md section 7 is NOT entered on PRJNA1120954 alone. The registered outcome is an upper bound on the rate ratio plus a statement of the material a decisive test requires. This was pre-registered as a complete result."
+  },
+
+  "cluster_conventions": {
+    "log_directory": {
+      "value": "log/",
+      "why": "All cluster job output and run logs go here, never beside the data. Carried from the maintainer's other repositories so scripts behave the same everywhere.",
+      "range": "All jobs.",
+      "check": "PLAN.md section 7."
+    },
+    "slurm_max_concurrent_array_tasks": {
+      "value": 8,
+      "why": "At most 8 concurrent tasks per SLURM array job, written as --array=0-47%8. Carried from the maintainer's other repositories.",
+      "range": "All array jobs on the Minnesota Supercomputing Institute cluster.",
+      "check": "PLAN.md section 7."
+    },
+    "sync_before_run": {
+      "value": "rsync command stated first",
+      "why": "Any workflow that must be synced from laptop to the cluster states the rsync command before the commands that depend on it.",
+      "range": "All cluster workflows.",
+      "check": "scripts/README.md and MANUSCRIPT.md section on computing both open with the rsync command."
+    }
+  },
+
+  "sources": [
+    {
+      "id": "conjecture92",
+      "citation": "Claude Conjectures catalogue, entry 92. Candidate discovery, not peer reviewed.",
+      "url": "https://conjectures.claude.com/c/92"
+    },
+    {
+      "id": "legendre2007",
+      "citation": "Legendre M, Pochet N, Pak T, Verstrepen KJ (2007) Sequence-based estimation of minisatellite and microsatellite repeat variability. Genome Research 17:1787-1796.",
+      "used_for": "The three features that predict tandem repeat variability: number of units, unit length, and purity. This is the published basis for matching control repeats on those three and not on base composition.",
+      "url": "https://genome.cshlp.org/content/17/12/1787"
+    },
+    {
+      "id": "buard1998",
+      "citation": "Buard J, Bourdet A, Yardley J, Dubrova Y, Jeffreys AJ (1998) Influences of array size and homogeneity on minisatellite mutation. EMBO Journal 17:3495-3502.",
+      "used_for": "Instability rises steadily and non-linearly with array size at the human CEB1 minisatellite, across three orders of magnitude between alleles, and duplication events cluster within homogeneous segments. This is why the denominator is per locus and not per unit, and why unit count and purity are matched.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1170686"
+    },
+    {
+      "id": "halman2024",
+      "citation": "Halman A, Lonsdale A, Oshlack A (2024) Analysis of Tandem Repeats in Short-Read Sequencing Data. Current Protocols, doi:10.1002/cpz1.70010.",
+      "used_for": "Short-read genotyping of tandem repeats: spanning reads give the reliable calls, repeats longer than the fragment length are systematically underestimated, and in-repeat reads can align to the wrong locus. This is the basis of the short-read assessment in design_notes.md.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11602959/"
+    }
+  ]
+}
