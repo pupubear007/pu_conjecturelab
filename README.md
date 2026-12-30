@@ -31,8 +31,13 @@ Each is tested against its own stated limitation first, not last.
 
 ## Read next
 
-- **[PLAN.md](PLAN.md)** — the full research plan: rules of engagement,
-  selection criteria, per-target work plans, milestones.
+- **[PROPOSAL.md](PROPOSAL.md)** — the research proposal for the Tier 1 target:
+  three aims on whether one-codon-exon arrays generate self/nonself diversity in
+  *Sclerotinia sclerotiorum*.
+- **[conjectures/c092_het_one_codon_exons/hypothesis.md](conjectures/c092_het_one_codon_exons/hypothesis.md)**
+  — the pre-registration for Aim 1, committed before any data were examined.
+- **[PLAN.md](PLAN.md)** — scope, rules of engagement, selection criteria, the
+  other targets.
 - **[PROGRESS.md](PROGRESS.md)** — running record of what has been done.
 
 ## Method, in short
